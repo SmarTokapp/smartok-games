@@ -254,31 +254,35 @@ function loadLevel() {
     gameState.pairsFound = 0;
     gameState.selectedTile = null;
 
-    // Generate the grid: for each pair, pick two numbers that sum to a target.
-    // Fill remaining tiles with random numbers (ensuring they don't accidentally
-    // form extra valid pairs with the current target — we accept a single
-    // canonical target per level for clarity).
-    const numbers = [];
-    const pairTargets = [];
+    // ONE target for the whole level, and EVERY seeded pair sums to it.
+    // The old code generated each pair with its own random sum but only ever
+    // checked tiles against pairTargets[0] — after the first pair was
+    // cleared, nothing else on the board could ever match, soft-locking the
+    // round while hearts remained. Pair-built tiles guarantee the board is
+    // 100% solvable from start to finish.
+    const target = 10 + Math.floor(Math.random() * Math.max(1, config.maxRange - 9));
+    gameState.target = target;
 
-    // Generate pairs and their shared target
+    const numbers = [];
+    const usedPairKeys = new Set();
+
     for (let p = 0; p < config.pairsNeeded; p++) {
-        const a = Math.floor(Math.random() * (config.maxRange - 2)) + 1;
-        const b = Math.floor(Math.random() * (config.maxRange - 2)) + 1;
-        const sum = a + b;
-        pairTargets.push(sum);
-        numbers.push({ value: a, id: numbers.length, selected: false, solved: false, pairTarget: sum });
-        numbers.push({ value: b, id: numbers.length, selected: false, solved: false, pairTarget: sum });
+        let a = 0, b = 0, guard = 0;
+        do {
+            // a and T-a are both in [1, target-1] ⊆ [1, maxRange-1]
+            a = 1 + Math.floor(Math.random() * (target - 1));
+            b = target - a;
+            guard++;
+        } while (usedPairKeys.has(Math.min(a, b)) && guard < 50);
+        usedPairKeys.add(Math.min(a, b));
+        numbers.push({ value: a, id: numbers.length, selected: false, solved: false, pairTarget: target });
+        numbers.push({ value: b, id: numbers.length, selected: false, solved: false, pairTarget: target });
     }
 
-    // The displayed target is the first pair's sum (the player finds pairs one at a time).
-    gameState.target = pairTargets[0];
-
-    // Fill remaining tiles with random numbers that don't sum to the current target
-    // with any existing unsolved number (to avoid ambiguous solutions).
+    // Fill remaining tiles with random numbers that don't sum to the target
+    // with ANY unsolved tile — pure distractors, never accidental pairs.
     while (numbers.length < config.totalTiles) {
         let val = Math.floor(Math.random() * config.maxRange) + 1;
-        // Avoid creating accidental pairs with the current target
         let safe = true;
         for (const n of numbers) {
             if (!n.solved && n.value + val === gameState.target) {
@@ -394,6 +398,11 @@ function handleTileTap(idx, tile) {
 
         if (gameState.pairsFound >= gameState.pairsNeeded) {
             handleLevelComplete();
+        } else if (!hasSolvablePair()) {
+            // Safety net: pair-built boards make this unreachable in theory,
+            // but the player must NEVER soft-lock — rebuild the same level
+            // so a valid pair always exists among the remaining tiles.
+            loadLevel();
         }
     } else {
         // Wrong pair
@@ -409,6 +418,17 @@ function handleTileTap(idx, tile) {
             handleGameOver();
         }
     }
+}
+
+// True while at least one unsolved tile pair sums to the current target.
+function hasSolvablePair() {
+    const open = gameState.numbers.filter(n => !n.solved);
+    for (let i = 0; i < open.length; i++) {
+        for (let j = i + 1; j < open.length; j++) {
+            if (open[i].value + open[j].value === gameState.target) return true;
+        }
+    }
+    return false;
 }
 
 function handleLevelComplete() {
