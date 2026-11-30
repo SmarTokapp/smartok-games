@@ -15,6 +15,7 @@ const gameState = {
   currentQuestion: null,
   timer: null,
   timeLeft: 15,
+  pendingTimeout: null,
   totalQuestions: 0,
   correctAnswers: 0
 };
@@ -437,7 +438,8 @@ function handleAnswer(selectedIndex, btn) {
     updateScore();
     updateStreak();
     
-    setTimeout(() => {
+    gameState.pendingTimeout = setTimeout(() => {
+      gameState.pendingTimeout = null;
       loadQuestion();
     }, 500);
   } else {
@@ -449,11 +451,13 @@ function handleAnswer(selectedIndex, btn) {
     updateStreak();
     
     if (gameState.lives <= 0) {
-      setTimeout(() => {
+      gameState.pendingTimeout = setTimeout(() => {
+        gameState.pendingTimeout = null;
         endGame();
       }, 500);
     } else {
-      setTimeout(() => {
+      gameState.pendingTimeout = setTimeout(() => {
+        gameState.pendingTimeout = null;
         loadQuestion();
       }, 500);
     }
@@ -533,7 +537,14 @@ function startGame(category) {
 // Exit to Start Screen
 function exitToStartScreen() {
   playClickSound();
+  // Stop ALL active game timers: the per-question interval AND any pending
+  // 500ms question-advance timeout, so nothing keeps running behind the menu.
   clearInterval(gameState.timer);
+  gameState.timer = null;
+  if (gameState.pendingTimeout) {
+    clearTimeout(gameState.pendingTimeout);
+    gameState.pendingTimeout = null;
+  }
   
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('gameOverScreen').classList.add('hidden');
@@ -588,6 +599,11 @@ async function init() {
   });
   
   document.getElementById('menuBtn').addEventListener('click', exitToStartScreen);
+
+  // In-game back arrow (top-left of the HUD) — exits any of the 4 category
+  // mini-games back to the Tech Mind category selection screen.
+  const exitGameBtn = document.getElementById('exitGameBtn');
+  if (exitGameBtn) exitGameBtn.addEventListener('click', exitToStartScreen);
 }
 
 // Start the game when DOM is loaded

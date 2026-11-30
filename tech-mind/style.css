@@ -140,6 +140,34 @@ body {
   z-index: 100;
 }
 
+.back-arrow-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid #00ff41;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+  flex-shrink: 0;
+}
+
+.back-arrow-btn:hover {
+  background: rgba(0, 255, 65, 0.2);
+  box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+  transform: scale(1.1);
+}
+
+.back-arrow-btn:active {
+  transform: scale(0.95);
+}
+
 .lives-container {
   display: flex;
   align-items: center;
