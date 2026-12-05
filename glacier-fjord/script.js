@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Mount Fuji (3,776m)","Mont Blanc (4,808m)","Kilimanjaro (5,895m)","Aconcagua (6,961m)","Everest (8,849m)"],["Mount Elbrus (5,642m)","Denali (6,190m)","Aconcagua (6,961m)","Makalu (8,485m)","Everest (8,849m)"],["Snowfall","Compaction","Firn","Glacial ice","Iceberg calving"],["Valley floor","Treeline","Snow line","Summit"],["Pleistocene begins (2.6 mya)","Last Ice Age peak (20 kya)","Holocene begins (11.7 kya)","Today"],["Cirque (bowl)","Arête (ridge)","Horn (peak)","U-shaped valley","Fjord (flooded)"]]};
 
+function activeSets(){
+  const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);
