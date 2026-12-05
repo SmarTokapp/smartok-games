@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Symbol for Oxygen?","a":"O","wrong":["Ox","Og","Om"]},{"q":"Symbol for Iron?","a":"Fe","wrong":["Ir","In","Fe2"]},{"q":"Symbol for Gold?","a":"Au","wrong":["Ag","Go","Gd"]},{"q":"Symbol for Sodium?","a":"Na","wrong":["So","Sd","No"]},{"q":"Symbol for Potassium?","a":"K","wrong":["P","Po","Pt"]},{"q":"Symbol for Carbon?","a":"C","wrong":["Ca","Co","Cr"]},{"q":"Symbol for Silver?","a":"Ag","wrong":["Au","Si","Sv"]},{"q":"Symbol for Helium?","a":"He","wrong":["H","Hl","Hm"]},{"q":"Symbol for Lead?","a":"Pb","wrong":["Ld","Le","Pl"]},{"q":"Symbol for Copper?","a":"Cu","wrong":["Co","Cp","Cr"]},{"q":"Atomic number of Carbon?","a":"6","wrong":["12","8","4"]},{"q":"Atomic number of Oxygen?","a":"8","wrong":["6","10","16"]},{"q":"Atomic number of Hydrogen?","a":"1","wrong":["2","3","4"]},{"q":"Atomic number of Iron?","a":"26","wrong":["56","24","29"]},{"q":"Symbol for Nitrogen?","a":"N","wrong":["Ni","Ng","Nt"]},{"q":"Symbol for Chlorine?","a":"Cl","wrong":["Ch","C","Cr"]},{"q":"Atomic number of Neon?","a":"10","wrong":["11","20","9"]},{"q":"Symbol for Calcium?","a":"Ca","wrong":["C","Cl","Cm"]}]};
 
+function activeQuestions(){
+  const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || [];
+  return DATA.questions.map((q, i) => {
+    const l = loc[i];
+    return (l && l.q) ? { q: l.q, a: q.a, wrong: q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

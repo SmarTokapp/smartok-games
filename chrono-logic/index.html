@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,7 +20,8 @@
       }
     };
   </script>
-  <script src="../i18n-loader.js"></script>
+  <script src="../games-i18n.js"></script>
+    <script src="../i18n-loader.js"></script>
   <style>
     * {
       margin: 0;
@@ -277,12 +278,17 @@
       color: #00f5d4;
       text-shadow: 0 0 10px #00f5d4;
       margin-bottom: 5px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .card-label {
       font-size: 0.8rem;
       color: #7b2cbf;
       opacity: 0.8;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.2;
     }
 
     @keyframes pulse {
@@ -418,6 +424,7 @@
     }
   </style>
   
+    <meta name="google" content="notranslate">
 </head>
 <body>
   <!-- Start Screen -->
@@ -443,11 +450,11 @@
         <span class="heart">❤</span>
         <span class="heart">❤</span>
       </div>
-      <div class="score-display" data-i18n="score">Score: <span id="score">0</span></div>
+      <div class="score-display"><span data-i18n="score">Score:</span> <span id="score">0</span></div>
       <button class="audio-btn" id="audio-btn">🔊</button>
     </div>
     <div class="game-area">
-      <div class="level-indicator" data-i18n="level">Level <span id="level">1</span></div>
+      <div class="level-indicator"><span data-i18n="level">Level</span> <span id="level">1</span></div>
       <p class="instruction" data-i18n="instruction">Tap in chronological order (earliest to latest)</p>
       <div class="cards-container" id="cards-container"></div>
     </div>
@@ -456,8 +463,8 @@
   <!-- Game Over Screen -->
   <div id="gameover-screen" class="screen hidden">
     <h1 class="gameover-title" data-i18n="gameOver">GAME OVER</h1>
-    <p class="final-score" data-i18n="finalScore">Final Score: <span id="final-score">0</span></p>
-    <p class="final-score" data-i18n="levelReached">Level Reached: <span id="final-level">1</span></p>
+    <p class="final-score"><span data-i18n="finalScore">Final Score:</span> <span id="final-score">0</span></p>
+    <p class="final-score"><span data-i18n="levelReached">Level Reached:</span> <span id="final-level">1</span></p>
     <button class="restart-btn" id="restart-btn" data-i18n="playAgain">PLAY AGAIN</button>
     <button class="menu-btn" id="menu-btn" data-i18n="mainMenu">MAIN MENU</button>
   </div>
@@ -472,6 +479,7 @@
     <button class="overlay-btn" id="next-level-btn" data-i18n="nextLevel">Next Level</button>
   </div>
 
+  <script src="game-content.js"></script>
   <script>
     // Game State
     let hearts = 5;
@@ -710,6 +718,12 @@
       };
     }
 
+    function localizedLabel(label) {
+      const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+      const map = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].labels) || {};
+      return map[label] || label;
+    }
+
     function createCards() {
       cardsContainer.innerHTML = '';
       playerSequence = [];
@@ -730,7 +744,7 @@
 
         const labelEl = document.createElement('div');
         labelEl.className = 'card-label';
-        labelEl.textContent = card.label;
+        labelEl.textContent = localizedLabel(card.label);
 
         cardEl.appendChild(valueEl);
         cardEl.appendChild(labelEl);
