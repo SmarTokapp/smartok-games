@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var SUPPORTED = ['en', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ko'];
+    var SUPPORTED = ['en', 'es', 'zh', 'fr', 'de', 'pt', 'it', 'ja', 'ar', 'hi'];
     var DEFAULT_LANG = 'en';
 
     // Common UI strings shared by every game. Keep keys lowercase-camelCase.
@@ -114,21 +114,21 @@
             medium: 'MEDIO', hard: 'DIFFICILE', hint: 'SUGGERIMENTO', hints: 'SUGGERIMENTI',
             soundOn: 'AUDIO ATTIVO', soundOff: 'AUDIO DISATTIVO'
         },
-        ru: {
-            score: 'СЧЁТ', round: 'РАУНД', level: 'УРОВЕНЬ', clear: 'ОЧИСТИТЬ',
-            submit: 'ОТПРАВИТЬ', skip: 'ПРОПУСТИТЬ', seconds: 'СЕКУНДЫ', timeLeft: 'ВРЕМЯ',
-            correct: 'ВЕРНО!', incorrect: 'НЕВЕРНО', answer: 'ОТВЕТ',
-            chooseLetter: 'ВЫБЕРИ БУКВУ', playAgain: 'ИГРАТЬ СНОВА',
-            gameOver: 'ИГРА ОКОНЧЕНА', start: 'СТАРТ', pause: 'ПАУЗА', resume: 'ПРОДОЛЖИТЬ',
-            quit: 'ВЫЙТИ', home: 'ГЛАВНАЯ', next: 'ДАЛЕЕ', back: 'НАЗАД',
-            loading: 'ЗАГРУЗКА...', tryAgain: 'ЕЩЁ РАЗ', wellDone: 'МОЛОДЕЦ!',
-            streak: 'СЕРИЯ', combo: 'КОМБО', lives: 'ЖИЗНИ', moves: 'ХОДЫ',
-            time: 'ВРЕМЯ', points: 'ОЧКИ', best: 'ЛУЧШИЙ', newBest: 'НОВЫЙ РЕКОРД!',
-            youWin: 'ПОБЕДА!', youLose: 'ПОРАЖЕНИЕ', draw: 'НИЧЬЯ',
-            tapToStart: 'НАЖМИ, ЧТОБЫ НАЧАТЬ', swipeToContinue: 'ЛИСТАЙ ДАЛЬШЕ',
-            category: 'КАТЕГОРИЯ', difficulty: 'СЛОЖНОСТЬ', easy: 'ЛЕГКО',
-            medium: 'СРЕДНЕ', hard: 'СЛОЖНО', hint: 'ПОДСКАЗКА', hints: 'ПОДСКАЗКИ',
-            soundOn: 'ЗВУК ВКЛ', soundOff: 'ЗВУК ВЫКЛ'
+        ar: {
+            score: 'النقاط', round: 'الجولة', level: 'المستوى', clear: 'مسح',
+            submit: 'إرسال', skip: 'تخطي', seconds: 'ثوانٍ', timeLeft: 'الوقت المتبقي',
+            correct: 'صحيح!', incorrect: 'خطأ', answer: 'الإجابة',
+            chooseLetter: 'اختر حرفًا', playAgain: 'العب مجددًا',
+            gameOver: 'انتهت اللعبة', start: 'ابدأ', pause: 'إيقاف مؤقت', resume: 'استئناف',
+            quit: 'خروج', home: 'الرئيسية', next: 'التالي', back: 'رجوع',
+            loading: 'جارٍ التحميل...', tryAgain: 'حاول مجددًا', wellDone: 'أحسنت!',
+            streak: 'سلسلة', combo: 'كومبو', lives: 'أرواح', moves: 'حركات',
+            time: 'الوقت', points: 'نقاط', best: 'الأفضل', newBest: 'رقم قياسي جديد!',
+            youWin: 'لقد فزت!', youLose: 'لقد خسرت', draw: 'تعادل',
+            tapToStart: 'اضغط للبدء', swipeToContinue: 'اسحب للمتابعة',
+            category: 'الفئة', difficulty: 'الصعوبة', easy: 'سهل',
+            medium: 'متوسط', hard: 'صعب', hint: 'تلميح', hints: 'تلميحات',
+            soundOn: 'الصوت مفعّل', soundOff: 'الصوت معطّل'
         },
         zh: {
             score: '得分', round: '回合', level: '关卡', clear: '清除',
@@ -162,21 +162,21 @@
             medium: 'ふつう', hard: 'むずかしい', hint: 'ヒント', hints: 'ヒント',
             soundOn: 'サウンドON', soundOff: 'サウンドOFF'
         },
-        ko: {
-            score: '점수', round: '라운드', level: '레벨', clear: '클리어',
-            submit: '제출', skip: '건너뛰기', seconds: '초', timeLeft: '남은 시간',
-            correct: '정답!', incorrect: '오답', answer: '답',
-            chooseLetter: '글자를 선택하세요', playAgain: '다시 하기',
-            gameOver: '게임 오버', start: '시작', pause: '일시정지', resume: '계속',
-            quit: '종료', home: '홈', next: '다음', back: '뒤로',
-            loading: '로딩 중...', tryAgain: '다시 시도', wellDone: '잘했어요!',
-            streak: '연속 정답', combo: '콤보', lives: '목숨', moves: '수',
-            time: '시간', points: '점수', best: '최고', newBest: '신기록!',
-            youWin: '승리!', youLose: '패배', draw: '무승부',
-            tapToStart: '탭하여 시작', swipeToContinue: '밀어서 계속',
-            category: '카테고리', difficulty: '난이도', easy: '쉬움',
-            medium: '보통', hard: '어려움', hint: '힌트', hints: '힌트',
-            soundOn: '사운드 켜짐', soundOff: '사운드 꺼짐'
+        hi: {
+            score: 'स्कोर', round: 'राउंड', level: 'लेवल', clear: 'साफ़',
+            submit: 'जमा करें', skip: 'छोड़ें', seconds: 'सेकंड', timeLeft: 'शेष समय',
+            correct: 'सही!', incorrect: 'गलत', answer: 'उत्तर',
+            chooseLetter: 'एक अक्षर चुनें', playAgain: 'फिर खेलें',
+            gameOver: 'गेम ओवर', start: 'शुरू', pause: 'रोकें', resume: 'जारी रखें',
+            quit: 'बाहर निकलें', home: 'होम', next: 'अगला', back: 'वापस',
+            loading: 'लोड हो रहा है...', tryAgain: 'फिर कोशिश करें', wellDone: 'शाबाश!',
+            streak: 'लगातार', combo: 'कॉम्बो', lives: 'जीवन', moves: 'चालें',
+            time: 'समय', points: 'अंक', best: 'सर्वश्रेष्ठ', newBest: 'नया रिकॉर्ड!',
+            youWin: 'आप जीत गए!', youLose: 'आप हार गए', draw: 'बराबर',
+            tapToStart: 'शुरू करने के लिए टैप करें', swipeToContinue: 'जारी रखने के लिए स्वाइप करें',
+            category: 'श्रेणी', difficulty: 'कठिनाई', easy: 'आसान',
+            medium: 'मध्यम', hard: 'कठिन', hint: 'संकेत', hints: 'संकेत',
+            soundOn: 'ध्वनि चालू', soundOff: 'ध्वनि बंद'
         }
     };
 
