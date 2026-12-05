@@ -41,9 +41,18 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Bronze is copper + ?","a":"Tin","wrong":["Zinc","Iron","Nickel"]},{"q":"Brass is copper + ?","a":"Zinc","wrong":["Tin","Lead","Gold"]},{"q":"Steel is iron + ?","a":"Carbon","wrong":["Oxygen","Copper","Tin"]},{"q":"Stainless steel resists rust via?","a":"Chromium","wrong":["Copper","Tin","Lead"]},{"q":"Best electrical conductor listed?","a":"Silver","wrong":["Iron","Lead","Tungsten"]},{"q":"Aluminum comes mainly from?","a":"Bauxite","wrong":["Hematite","Coal","Quartz"]},{"q":"Iron ore richest in iron?","a":"Hematite","wrong":["Bauxite","Malachite","Quartz"]},{"q":"Classic solder is tin + ?","a":"Lead","wrong":["Copper","Zinc","Gold"]},{"q":"Metal liquid at room temperature?","a":"Mercury","wrong":["Sodium","Tin","Zinc"]},{"q":"Pewter is mostly?","a":"Tin","wrong":["Iron","Aluminum","Copper"]},{"q":"18k gold is what percent gold?","a":"75%","wrong":["50%","90%","100%"]},{"q":"Smelting extracts metal from?","a":"Ore","wrong":["Alloys","Water","Sand"]},{"q":"Titanium is prized for its?","a":"Strength-to-weight","wrong":["Cheapness","Softness","Rust"]},{"q":"Jet engines rely on?","a":"Superalloys","wrong":["Pewter","Bronze","Solder"]},{"q":"Duralumin is aluminum + ?","a":"Copper","wrong":["Tin","Lead","Zinc"]},{"q":"Which of these is magnetic?","a":"Iron","wrong":["Aluminum","Copper","Lead"]}]};
 
+function activeQuestions(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.questions;
+  if(!loc || !loc.questions) return base;
+  return base.map((q,i) => (loc.questions[i] || q));
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const qs = activeQuestions();
+  cur = qs[Math.floor(Math.random()*qs.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

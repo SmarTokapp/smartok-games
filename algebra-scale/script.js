@@ -41,9 +41,18 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"x + 3 = 7 → x = ?","a":"4","wrong":["3","5","10"]},{"q":"2x = 10 → x = ?","a":"5","wrong":["4","6","10"]},{"q":"x − 4 = 6 → x = ?","a":"10","wrong":["2","8","14"]},{"q":"x / 2 = 8 → x = ?","a":"16","wrong":["4","10","14"]},{"q":"3x = 21 → x = ?","a":"7","wrong":["6","8","9"]},{"q":"x + 9 = 15 → x = ?","a":"6","wrong":["5","7","9"]},{"q":"5x = 35 → x = ?","a":"7","wrong":["5","6","8"]},{"q":"x − 7 = 8 → x = ?","a":"15","wrong":["1","14","16"]},{"q":"x / 3 = 6 → x = ?","a":"18","wrong":["2","9","15"]},{"q":"x + 12 = 20 → x = ?","a":"8","wrong":["6","10","12"]},{"q":"4x = 32 → x = ?","a":"8","wrong":["6","7","9"]},{"q":"x − 5 = 9 → x = ?","a":"14","wrong":["4","13","15"]},{"q":"2x + 4 = 12 → x = ?","a":"4","wrong":["6","8","3"]},{"q":"x / 4 = 5 → x = ?","a":"20","wrong":["9","16","25"]},{"q":"3x − 3 = 9 → x = ?","a":"4","wrong":["3","5","6"]},{"q":"x + 2x = 9 → x = ?","a":"3","wrong":["4","2","6"]},{"q":"Ratio 2:4 is the same as?","a":"1:2","wrong":["2:1","1:4","4:2"]},{"q":"x − 10 = 0 → x = ?","a":"10","wrong":["0","-10","20"]}]};
 
+function activeQuestions(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.questions;
+  if(!loc || !loc.questions) return base;
+  return base.map((q,i) => (loc.questions[i] || q));
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const qs = activeQuestions();
+  cur = qs[Math.floor(Math.random()*qs.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

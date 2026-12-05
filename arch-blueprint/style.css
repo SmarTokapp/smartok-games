@@ -24,7 +24,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160d
 .score-box{font-weight:700;font-size:15px}
 .hint{color:var(--acc);font-size:14px;letter-spacing:1px;margin:4px 0 10px;min-height:20px}
 .board{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;width:100%;max-width:560px;flex:1}
-.tile{background:var(--card);border:2px solid var(--acc);color:var(--ink);font-size:16px;font-weight:600;padding:16px 14px;border-radius:12px;min-width:44%;max-width:220px;cursor:pointer;transition:transform .08s,background .15s}
+.tile{background:var(--card);border:2px solid var(--acc);color:var(--ink);font-size:16px;font-weight:600;padding:16px 14px;border-radius:12px;min-width:44%;max-width:220px;cursor:pointer;transition:transform .08s,background .15s;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .tile:active{transform:scale(.95)}
 .tile.done{background:var(--good);color:#061b10;border-color:var(--good)}
 .tile.good{background:var(--good);color:#061b10;border-color:var(--good)}

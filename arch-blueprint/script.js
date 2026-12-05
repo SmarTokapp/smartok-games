@@ -41,10 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Notre-Dame","Gothic"],["Hagia Sophia","Byzantine"],["Parthenon","Greek Classical"],["Colosseum","Roman"],["Taj Mahal","Mughal"],["Chrysler Building","Art Deco"],["White House","Neoclassical"],["Blue Mosque","Ottoman"],["Forbidden City","Chinese Imperial"],["St. Basil’s Cathedral","Russian Orthodox"],["Sagrada Família","Catalan Modernism"],["Villa Savoye","International Style"],["Fallingwater","Organic"],["Guggenheim Bilbao","Deconstructivist"],["Neuschwanstein","Romanesque Revival"],["Flatiron Building","Beaux-Arts"],["Petronas Towers","Postmodern"],["Pantheon (Rome)","Ancient Roman"],["Golden Gate Bridge","Suspension"],["Millau Viaduct","Cable-stayed"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.pairs;
+  if(!loc || !loc.pairs) return base;
+  return base.map((p,i) => (loc.pairs[i] || p));
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const pairs = activePairs();
+  const n = Math.min(pairs.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...pairs].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {
