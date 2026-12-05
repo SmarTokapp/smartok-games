@@ -283,7 +283,8 @@
   "livesRestored": "生命已恢复",
   "nextLevel": "下一关",
   "timesUp": "时间到！",
-  "tryAgain": "再试一次！"
+  "tryAgain": "再试一次！",
+  "score": "分数:"
  },
  "lumina-trivia": {
   "gameTitle": "光芒问答 (LUMINA TRIVIA)",

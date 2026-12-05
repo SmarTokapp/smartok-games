@@ -283,7 +283,8 @@
   "livesRestored": "Lives Restored",
   "nextLevel": "Next Level",
   "timesUp": "Time's up!",
-  "tryAgain": "Try Again!"
+  "tryAgain": "Try Again!",
+  "score": "Score:"
  },
  "lumina-trivia": {
   "gameTitle": "LUMINA TRIVIA",

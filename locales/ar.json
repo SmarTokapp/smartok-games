@@ -283,7 +283,8 @@
   "livesRestored": "تم استعادة الحيوات",
   "nextLevel": "المستوى التالي",
   "timesUp": "انتهى الوقت!",
-  "tryAgain": "حاول مرة أخرى!"
+  "tryAgain": "حاول مرة أخرى!",
+  "score": "النقاط:"
  },
  "lumina-trivia": {
   "gameTitle": "LUMINA TRIVIA",

@@ -283,7 +283,8 @@
   "livesRestored": "ライフ回復",
   "nextLevel": "次のレベル",
   "timesUp": "時間切れ！",
-  "tryAgain": "もう一度試す！"
+  "tryAgain": "もう一度試す！",
+  "score": "スコア:"
  },
  "lumina-trivia": {
   "gameTitle": "LUMINA TRIVIA",

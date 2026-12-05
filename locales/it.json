@@ -283,7 +283,8 @@
   "livesRestored": "Vite Ripristinate",
   "nextLevel": "Livello Successivo",
   "timesUp": "Tempo scaduto!",
-  "tryAgain": "Riprova!"
+  "tryAgain": "Riprova!",
+  "score": "Punteggio:"
  },
  "lumina-trivia": {
   "gameTitle": "LUMINA TRIVIA",
