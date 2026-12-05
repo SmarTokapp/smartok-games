@@ -41,9 +41,21 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Who painted the Mona Lisa?","a":"Leonardo da Vinci","wrong":["Michelangelo","Raphael","Donatello"]},{"q":"Starry Night was painted by?","a":"Vincent van Gogh","wrong":["Paul Gauguin","Claude Monet","Paul Cézanne"]},{"q":"A leading Impressionist painter?","a":"Claude Monet","wrong":["Pablo Picasso","Salvador Dalí","Rembrandt"]},{"q":"Guernica was painted by?","a":"Pablo Picasso","wrong":["Salvador Dalí","Joan Miró","Diego Velázquez"]},{"q":"The Persistence of Memory (melting clocks)?","a":"Salvador Dalí","wrong":["René Magritte","Joan Miró","Max Ernst"]},{"q":"Which technique uses small dots of color?","a":"Pointillism","wrong":["Cubism","Fauvism","Baroque"]},{"q":"The Sistine Chapel ceiling was painted by?","a":"Michelangelo","wrong":["Raphael","Leonardo","Titian"]},{"q":"The Scream was painted by?","a":"Edvard Munch","wrong":["Gustav Klimt","Egon Schiele","Ernst Kirchner"]},{"q":"Girl with a Pearl Earring was painted by?","a":"Johannes Vermeer","wrong":["Rembrandt","Frans Hals","Peter Rubens"]},{"q":"The Renaissance began in which country?","a":"Italy","wrong":["France","Spain","England"]},{"q":"The Birth of Venus was painted by?","a":"Sandro Botticelli","wrong":["Raphael","Titian","Caravaggio"]},{"q":"Cubism was co-founded by Picasso and?","a":"Georges Braque","wrong":["Henri Matisse","Salvador Dalí","Juan Gris"]},{"q":"American Gothic was painted by?","a":"Grant Wood","wrong":["Edward Hopper","Andrew Wyeth","Norman Rockwell"]},{"q":"Frida Kahlo was famous for her?","a":"Self-portraits","wrong":["Landscapes","Sculptures","Tapestries"]},{"q":"The Last Supper was painted by?","a":"Leonardo da Vinci","wrong":["Titian","Tintoretto","Veronese"]},{"q":"Pop Art icon who painted soup cans?","a":"Andy Warhol","wrong":["Roy Lichtenstein","Keith Haring","Jean-Michel Basquiat"]},{"q":"The Night Watch was painted by?","a":"Rembrandt","wrong":["Vermeer","Rubens","Caravaggio"]}]};
 
+function activeQuestions(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.questions;
+  if(!loc || !loc.questions) return base;
+  return base.map((q,i) => {
+    const l = loc.questions[i];
+    return l ? { q: l.q || q.q, a: l.a || q.a, wrong: l.wrong || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const qs = activeQuestions();
+  cur = qs[Math.floor(Math.random()*qs.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

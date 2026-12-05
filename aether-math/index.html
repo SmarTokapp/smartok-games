@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -332,6 +332,7 @@
       50% { background: rgba(196, 30, 58, 0.5); }
     }
   </style>
+    <meta name="google" content="notranslate">
 </head>
 <body>
   <div class="game-container">
@@ -373,13 +374,14 @@
     <!-- Game Over Screen -->
     <div id="gameOverScreen" class="game-over-screen">
       <h1 class="game-over-title" data-i18n="gameOver">GAME OVER</h1>
-      <p class="final-score" data-i18n="finalScore">Final Score: <span id="finalScore">0</span></p>
-      <p class="final-score" data-i18n="best">Best: <span id="highScore">0</span></p>
+      <p class="final-score"><span data-i18n="finalScore">Final Score:</span> <span id="finalScore">0</span></p>
+      <p class="final-score"><span data-i18n="best">Best:</span> <span id="highScore">0</span></p>
       <button class="play-again-btn" onclick="startGame()" data-i18n="playAgain">PLAY AGAIN</button>
     </div>
   </div>
 
-  <script src="../i18n-loader.js"></script>
+  <script src="../games-i18n.js"></script>
+    <script src="../i18n-loader.js"></script>
   <script>
     // Game State
     let lives = 3;
