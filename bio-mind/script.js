@@ -269,8 +269,26 @@ function shuffleArray(array) {
 }
 
 // Initialize Available Questions
+function localizedQuestions(category) {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const locCat = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][category];
+  const base = questions[category];
+  if (!locCat) return base;
+  const loc = [];
+  for (let i = 0; i < locCat.length; i++) {
+    const e = locCat[i];
+    if (typeof e === 'string') loc.push({ question: e, answers: null });
+    else if (Array.isArray(e) && loc.length) loc[loc.length - 1].answers = e;
+  }
+  return base.map((q, i) => {
+    const l = loc[i];
+    if (!l) return q;
+    return { question: l.question || q.question, answers: l.answers || q.answers, correct: q.correct };
+  });
+}
+
 function initializeAvailableQuestions(category) {
-  const categoryQuestions = questions[category];
+  const categoryQuestions = localizedQuestions(category);
   gameState.availableQuestions = shuffleArray(categoryQuestions);
 }
 

@@ -59,16 +59,16 @@ window.GAME_CONTENT = {
     ["Pantheon (Rome)","Romano antico"],["Golden Gate Bridge","Sospeso"],
     ["Millau Viaduct","Strallato"]
   ]},
-  ru: { pairs: [
-    ["Notre-Dame","Готика"],["Hagia Sophia","Византийский"],["Parthenon","Греческая классика"],
-    ["Colosseum","Римский"],["Taj Mahal","Могольский"],["Chrysler Building","Ар-деко"],
-    ["White House","Неоклассика"],["Blue Mosque","Османский"],["Forbidden City","Китайская имперская"],
-    ["St. Basil’s Cathedral","Православный"],["Sagrada Família","Каталонский модерн"],
-    ["Villa Savoye","Интернациональный стиль"],["Fallingwater","Органический"],
-    ["Guggenheim Bilbao","Деконструктивизм"],["Neuschwanstein","Неороманский"],
-    ["Flatiron Building","Академизм"],["Petronas Towers","Постмодернизм"],
-    ["Pantheon (Rome)","Древнеримский"],["Golden Gate Bridge","Висячий"],
-    ["Millau Viaduct","Вантовый"]
+  ar: { pairs: [
+    ["Notre-Dame","قوطي"],["Hagia Sophia","بيزنطي"],["Parthenon","كلاسيكي يوناني"],
+    ["Colosseum","روماني"],["Taj Mahal","مغولي"],["Chrysler Building","آرت ديكو"],
+    ["White House","نيوكلاسيكي"],["Blue Mosque","عثماني"],["Forbidden City","صيني إمبراطوري"],
+    ["St. Basil’s Cathedral","أرثوذكسي روسي"],["Sagrada Família","حداثة كتالونية"],
+    ["Villa Savoye","الطراز الدولي"],["Fallingwater","عضوي"],
+    ["Guggenheim Bilbao","تفكيكي"],["Neuschwanstein","رومانسكي جديد"],
+    ["Flatiron Building","الفنون الجميلة"],["Petronas Towers","ما بعد الحداثة"],
+    ["Pantheon (Rome)","روماني قديم"],["Golden Gate Bridge","معلق"],
+    ["Millau Viaduct","مدعوم بالكابلات"]
   ]},
   zh: { pairs: [
     ["Notre-Dame","哥特式"],["Hagia Sophia","拜占庭式"],["Parthenon","希腊古典式"],
@@ -92,15 +92,15 @@ window.GAME_CONTENT = {
     ["Pantheon (Rome)","古代ローマ"],["Golden Gate Bridge","吊り橋式"],
     ["Millau Viaduct","斜張橋式"]
   ]},
-  ko: { pairs: [
-    ["Notre-Dame","고딕"],["Hagia Sophia","비잔틴"],["Parthenon","그리스 고전"],
-    ["Colosseum","로마"],["Taj Mahal","무굴"],["Chrysler Building","아르데코"],
-    ["White House","신고전주의"],["Blue Mosque","오스만"],["Forbidden City","중국 황실"],
-    ["St. Basil’s Cathedral","러시아 정교"],["Sagrada Família","카탈루냐 모더니즘"],
-    ["Villa Savoye","국제주의"],["Fallingwater","유기적"],
-    ["Guggenheim Bilbao","해체주의"],["Neuschwanstein","로마네스크 부흥"],
-    ["Flatiron Building","보자르"],["Petronas Towers","후기근대"],
-    ["Pantheon (Rome)","고대 로마"],["Golden Gate Bridge","현수식"],
-    ["Millau Viaduct","사장식"]
+  hi: { pairs: [
+    ["Notre-Dame","गॉथिक"],["Hagia Sophia","बीज़ेंटाइन"],["Parthenon","ग्रीक शास्त्रीय"],
+    ["Colosseum","रोमन"],["Taj Mahal","मुग़ल"],["Chrysler Building","आर्ट डेको"],
+    ["White House","नव-शास्त्रीय"],["Blue Mosque","ऑटोमन"],["Forbidden City","चीनी शाही"],
+    ["St. Basil’s Cathedral","रूसी ऑर्थोडॉक्स"],["Sagrada Família","कैटलन आधुनिकतावाद"],
+    ["Villa Savoye","अंतरराष्ट्रीय शैली"],["Fallingwater","कार्बनिक"],
+    ["Guggenheim Bilbao","विघटनवाद"],["Neuschwanstein","नव-रोमानेस्क"],
+    ["Flatiron Building","ब्यू आर्ट्स"],["Petronas Towers","उत्तर-आधुनिक"],
+    ["Pantheon (Rome)","प्राचीन रोमन"],["Golden Gate Bridge","झूला पुल"],
+    ["Millau Viaduct","केबल-आधारित"]
   ]}
 };

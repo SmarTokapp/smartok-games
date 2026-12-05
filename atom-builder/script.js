@@ -41,9 +41,21 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Charge of a proton?","a":"Positive","wrong":["Negative","Neutral","Variable"]},{"q":"Charge of an electron?","a":"Negative","wrong":["Positive","Neutral","Variable"]},{"q":"Charge of a neutron?","a":"Neutral","wrong":["Positive","Negative","Variable"]},{"q":"Particles in the nucleus?","a":"Protons & neutrons","wrong":["Electrons only","Protons only","Photons"]},{"q":"Electrons orbit the?","a":"Nucleus","wrong":["Proton","Neutron","Atom edge"]},{"q":"Atomic number counts?","a":"Protons","wrong":["Neutrons","Electrons","Photons"]},{"q":"Hydrogen has how many protons?","a":"1","wrong":["2","0","3"]},{"q":"Same element, different neutrons?","a":"Isotope","wrong":["Ion","Molecule","Compound"]},{"q":"Lightest particle of the three?","a":"Electron","wrong":["Proton","Neutron","All equal"]},{"q":"H₂O has how many atoms?","a":"3","wrong":["2","4","5"]},{"q":"Symbol O stands for?","a":"Oxygen","wrong":["Gold","Osmium","Oganesson"]},{"q":"Protons + neutrons equal?","a":"Mass number","wrong":["Atomic number","Charge","Half-life"]},{"q":"A negative ion has?","a":"Extra electrons","wrong":["Extra protons","No electrons","No neutrons"]},{"q":"Valence electrons are?","a":"Outermost shell","wrong":["In the nucleus","Innermost shell","Free floating"]},{"q":"The center of an atom?","a":"Nucleus","wrong":["Electron cloud","Shell","Quark"]},{"q":"Carbon has how many protons?","a":"6","wrong":["12","8","4"]}]};
 
+function activeQuestions(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.questions;
+  if(!loc || !loc.questions) return base;
+  return base.map((q,i) => {
+    const l = loc.questions[i];
+    return l ? { q: l.q || q.q, a: l.a || q.a, wrong: l.wrong || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const qs = activeQuestions();
+  cur = qs[Math.floor(Math.random()*qs.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

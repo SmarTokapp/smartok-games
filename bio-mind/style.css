@@ -264,6 +264,9 @@ body {
   transition: all 0.2s ease;
   box-shadow: 0 0 10px rgba(0, 255, 135, 0.2);
   text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .answer-btn:hover {

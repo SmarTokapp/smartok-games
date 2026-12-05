@@ -41,9 +41,21 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Which organ pumps blood?","a":"Heart","wrong":["Liver","Lung","Brain"]},{"q":"The largest human organ?","a":"Skin","wrong":["Liver","Heart","Lung"]},{"q":"Cells that carry oxygen?","a":"Red blood cells","wrong":["White blood cells","Platelets","Neurons"]},{"q":"Bone protecting the brain?","a":"Skull","wrong":["Rib","Spine","Femur"]},{"q":"Organ that filters blood?","a":"Kidneys","wrong":["Stomach","Heart","Skin"]},{"q":"The basic unit of life?","a":"Cell","wrong":["Atom","Organ","Tissue"]},{"q":"Gas plants absorb?","a":"Carbon dioxide","wrong":["Oxygen","Nitrogen","Hydrogen"]},{"q":"The shape of DNA?","a":"Double helix","wrong":["Circle","Triangle","Square"]},{"q":"Brain part for balance?","a":"Cerebellum","wrong":["Cerebrum","Medulla","Thalamus"]},{"q":"System that moves the body?","a":"Muscular system","wrong":["Nervous system","Digestive system","Immune system"]},{"q":"Organ for gas exchange?","a":"Lungs","wrong":["Kidneys","Liver","Heart"]},{"q":"Largest bone in the body?","a":"Femur","wrong":["Skull","Spine","Rib"]},{"q":"Cells that fight infection?","a":"White blood cells","wrong":["Red blood cells","Platelets","Fat cells"]},{"q":"Organ producing insulin?","a":"Pancreas","wrong":["Liver","Kidney","Spleen"]},{"q":"System carrying messages?","a":"Nervous system","wrong":["Digestive system","Circulatory system","Skeletal system"]},{"q":"Where does digestion start?","a":"Mouth","wrong":["Stomach","Intestine","Esophagus"]}]};
 
+function activeQuestions(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const loc = window.GAME_CONTENT && GAME_CONTENT[lang];
+  const base = DATA.questions;
+  if(!loc || !loc.questions) return base;
+  return base.map((q,i) => {
+    const l = loc.questions[i];
+    return l ? { q: l.q || q.q, a: l.a || q.a, wrong: l.wrong || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const qs = activeQuestions();
+  cur = qs[Math.floor(Math.random()*qs.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

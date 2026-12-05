@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Atom Builder</title>
 <link rel="stylesheet" href="style.css">
+    <meta name="google" content="notranslate">
 </head>
 <body>
 <div class="game-container">
   <div id="startScreen" class="screen active">
     <button class="audio-btn corner-audio">🔊</button>
     <div class="logo-icon">⚛️</div>
-    <h1 class="game-title">Atom Builder</h1>
-    <p class="game-subtitle">Particle Core</p>
+    <h1 class="game-title" data-i18n="gameTitle">Atom Builder</h1>
+    <p class="game-subtitle" data-i18n="gameSubtitle">Particle Core</p>
     <div class="card">
       <h2 data-i18n="howToPlay">How to Play</h2>
       <p data-i18n="instructions">Answer questions about protons, neutrons, electrons and atomic structure!</p>
@@ -42,8 +43,10 @@
     <button id="menuBtn" class="btn" data-i18n="mainMenu">Main Menu</button>
   </div>
 </div>
-<script src="../i18n-loader.js"></script>
+<script src="../games-i18n.js"></script>
+    <script src="../i18n-loader.js"></script>
 <script src="../shared/edu-audio.js"></script>
+<script src="game-content.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
