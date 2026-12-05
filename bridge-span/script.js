@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Suspension bridges hang from?","a":"Cables","wrong":["Arches","Pillars only","Trusses"]},{"q":"An arch bridge transfers load by?","a":"Compression","wrong":["Tension only","Floating","Torsion"]},{"q":"The Golden Gate spans?","a":"San Francisco Bay","wrong":["The Hudson","The Thames","Sydney Harbour"]},{"q":"Trusses are made of?","a":"Triangles","wrong":["Circles","Squares","Arches"]},{"q":"Beam bridges work best for?","a":"Short spans","wrong":["The longest spans","Deep oceans","Mountains"]},{"q":"Cable-stayed bridges attach cables to?","a":"Towers","wrong":["Arches","Pontoons","Water"]},{"q":"Longest sea-crossing bridge?","a":"Hong Kong–Zhuhai–Macau","wrong":["Golden Gate","Brooklyn","Tower Bridge"]},{"q":"The Brooklyn Bridge opened in?","a":"1883","wrong":["1901","1776","1950"]},{"q":"A cantilever bridge supports with?","a":"Projecting arms","wrong":["Cables only","Floats","Chains"]},{"q":"The Akashi Kaikyō bridge is in?","a":"Japan","wrong":["USA","France","Brazil"]},{"q":"The keystone belongs in an?","a":"Arch","wrong":["Suspension cable","Truss joint","Beam end"]},{"q":"Pont du Gard is a Roman?","a":"Aqueduct bridge","wrong":["Castle","Tunnel","Dam"]},{"q":"Tower Bridge is in?","a":"London","wrong":["Paris","New York","Prague"]},{"q":"A liftable drawbridge is called?","a":"Bascule","wrong":["Truss","Arch","Pontoon"]},{"q":"Floating bridges rest on?","a":"Pontoons","wrong":["Cables","Pillars","Arches"]},{"q":"Scotland’s Forth Bridge is a?","a":"Cantilever","wrong":["Suspension","Beam","Floating"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

@@ -201,6 +201,22 @@ const questions = {
     ]
 };
 
+// Localized question bank resolver (GAME_CONTENT per language, English fallback)
+function localizedQuestions(category) {
+    const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+    const bank = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][category];
+    const base = questions[category] || [];
+    if (!bank) return base;
+    return base.map((q, i) => {
+        const e = bank[i];
+        if (e == null) return q;
+        if (typeof e === 'string') {
+            return { question: e, answers: q.answers, correct: q.correct };
+        }
+        return { question: e[0], answers: e[1] || q.answers, correct: q.correct };
+    });
+}
+
 // Fisher-Yates Shuffle Algorithm
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
@@ -405,7 +421,7 @@ function startGame(category) {
     gameState.lives = 3;
     
     // Initialize available questions queue with shuffled questions
-    gameState.availableQuestions = shuffleArray([...questions[category]]);
+    gameState.availableQuestions = shuffleArray([...localizedQuestions(category)]);
     
     updateUI();
     updateLivesUI();
@@ -416,13 +432,13 @@ function startGame(category) {
 function loadQuestion() {
     // Refill available questions if empty
     if (gameState.availableQuestions.length === 0) {
-        gameState.availableQuestions = shuffleArray([...questions[gameState.category]]);
+        gameState.availableQuestions = shuffleArray([...localizedQuestions(gameState.category)]);
     }
     
     // Pop next question from queue
     gameState.currentQuestion = gameState.availableQuestions.pop();
     
-    elements.currentCategory.textContent = gameState.category.charAt(0).toUpperCase() + gameState.category.slice(1);
+    elements.currentCategory.textContent = t(gameState.category) || gameState.category.charAt(0).toUpperCase() + gameState.category.slice(1);
     elements.questionText.textContent = gameState.currentQuestion.question;
     
     // Shuffle answers

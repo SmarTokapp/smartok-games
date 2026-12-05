@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Which DNA base pairs with adenine?","a":"Thymine","wrong":["Guanine","Cytosine","Uracil"]},{"q":"Which base pairs with guanine?","a":"Cytosine","wrong":["Adenine","Thymine","Uracil"]},{"q":"The cell’s \"powerhouse\"?","a":"Mitochondria","wrong":["Nucleus","Ribosome","Golgi body"]},{"q":"Where is DNA stored in a cell?","a":"Nucleus","wrong":["Cytoplasm","Ribosome","Membrane"]},{"q":"Which organelle makes proteins?","a":"Ribosomes","wrong":["Lysosomes","Vacuoles","Vesicles"]},{"q":"Plant-only organelle for photosynthesis?","a":"Chloroplast","wrong":["Mitochondria","Nucleus","Peroxisome"]},{"q":"RNA uses which base instead of thymine?","a":"Uracil","wrong":["Adenine","Guanine","Cytosine"]},{"q":"Mitosis produces how many cells?","a":"2","wrong":["4","3","1"]},{"q":"The cell’s outer boundary?","a":"Cell membrane","wrong":["Cell wall","Nucleus","Cytoskeleton"]},{"q":"Bacteria are what type of cell?","a":"Prokaryotic","wrong":["Eukaryotic","Viral","Fungal"]},{"q":"Which organelle digests waste?","a":"Lysosome","wrong":["Ribosome","Chloroplast","Nucleus"]},{"q":"Human body cells have how many chromosomes?","a":"46","wrong":["23","44","48"]},{"q":"Meiosis produces?","a":"Gametes (sex cells)","wrong":["Skin cells","Blood cells","Bone cells"]},{"q":"First phase of mitosis?","a":"Prophase","wrong":["Metaphase","Anaphase","Telophase"]},{"q":"Jelly-like cell interior?","a":"Cytoplasm","wrong":["Nucleus","Membrane","Vacuole"]},{"q":"Which scientist named the cell?","a":"Robert Hooke","wrong":["Charles Darwin","Louis Pasteur","Gregor Mendel"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
