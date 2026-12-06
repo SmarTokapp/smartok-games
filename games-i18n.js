@@ -277,6 +277,74 @@
         return false;
     }
 
+    // ── Button signature helpers ──────────────────────────────────────────
+    // Many games skip standard screen ids and rely on plain
+    // <button onclick="startGame()"> / <button onclick="exitGame()">←</button>
+    // controls, so buttons are classified by their id/class/onclick/
+    // data-i18n/visible-text signature.
+    //
+    // Broad patterns (used for click classification): start/play actions in
+    // any supported language plus difficulty/mode picks that lead into a
+    // round. 'play' requires a non-letter boundary so 'display*' handlers
+    // don't false-positive.
+    var GAME_STATE_START_RE = /(^|[^a-z])play([^a-z]|$)|start|jugar|iniciar|begin|level|mode|easy|medium|hard/i;
+    // Back-to-title actions — checked BEFORE start patterns so an
+    // "Exit Game" button never reads as gameplay entry.
+    var GAME_STATE_EXIT_RE = /exit\s*-?\s*game|exitgame|back\s*-?\s*to\s*-?\s*menu|backtomenu|show\s*-?\s*menu|showmenu|go\s*-?\s*to\s*-?\s*menu|gomenu|go\s*-?\s*home|gohome|(^|[^a-z])home([^a-z]|$)/i;
+    // Bare arrow buttons ("←", "‹", "<", optionally + a nav word).
+    var GAME_STATE_ARROW_RE = /^[←‹«<]\s*(back|menu|volver|retour|zurück|atrás|home)?\s*$/i;
+    // Narrower patterns for the passive DOM scan: only explicit
+    // exitGame/backToMenu/showMenu-style onclick handlers or a bare arrow
+    // mean gameplay; only startGame/start onclick or play/start data-i18n
+    // mean the menu is showing.
+    var GAME_STATE_DOM_EXIT_RE = /exit\s*-?\s*game|exitgame|back\s*-?\s*to\s*-?\s*menu|backtomenu|show\s*-?\s*menu|showmenu|go\s*-?\s*to\s*-?\s*menu|gomenu/i;
+    var GAME_STATE_DOM_START_RE = /start/i;
+
+    function gameStateButtonSig(el) {
+        return [
+            el.id || '',
+            typeof el.className === 'string' ? el.className : '',
+            el.getAttribute('onclick') || '',
+            el.getAttribute('data-i18n') || '',
+            (el.textContent || '').trim().slice(0, 120)
+        ].join(' ').toLowerCase();
+    }
+
+    // Classifies a clicked button-like element:
+    //   true  → start/play action (enter gameplay)
+    //   false → back-to-title action (return to menu)
+    //   null  → unrelated control
+    function classifyGameButton(el) {
+        if (!el || !el.isConnected) return null;
+        var sig = gameStateButtonSig(el);
+        var text = (el.textContent || '').trim();
+        if (GAME_STATE_EXIT_RE.test(sig) || GAME_STATE_ARROW_RE.test(text)) return false;
+        if (GAME_STATE_START_RE.test(sig)) return true;
+        return null;
+    }
+
+    // Passive DOM scan across all visible buttons. In-game exit/back chrome
+    // wins over start controls — its presence is the stronger gameplay
+    // signal. Returns true/false, or null when nothing matches.
+    function scanGameplayButtons() {
+        var buttons = document.querySelectorAll('button, [role="button"], .btn, [onclick]');
+        var sawStart = false;
+        for (var i = 0; i < buttons.length; i++) {
+            var el = buttons[i];
+            if (!gameStateIsShown(el)) continue;
+            var onclick = (el.getAttribute('onclick') || '').toLowerCase();
+            var i18n = (el.getAttribute('data-i18n') || '').toLowerCase();
+            var text = (el.textContent || '').trim();
+            if (GAME_STATE_DOM_EXIT_RE.test(onclick) || text === '←' || text === '‹') {
+                return true;
+            }
+            if (GAME_STATE_DOM_START_RE.test(onclick) || /play|start/i.test(i18n)) {
+                sawStart = true;
+            }
+        }
+        return sawStart ? false : null;
+    }
+
     // Returns true/false, or null when the DOM gives no signal (caller keeps
     // the previous state rather than guessing).
     function detectGameplayState() {
@@ -286,7 +354,12 @@
         if (gameStateAnyShown(GAME_STATE_PLAY_SELECTORS)) return true;
         // 3) In-game chrome (back/exit/home button) is visible → gameplay.
         if (gameStateAnyShown(GAME_STATE_CHROME_SELECTORS)) return true;
-        // 4) A visible start/play button → still on the menu.
+        // 4) Button-level heuristics for games without standard screen ids:
+        //    visible exitGame/back-to-menu controls mean gameplay; visible
+        //    start/play controls mean the menu is still showing.
+        var btnState = scanGameplayButtons();
+        if (btnState !== null) return btnState;
+        // 5) A visible start/play button → still on the menu.
         if (gameStateAnyShown(GAME_STATE_START_SELECTORS)) return false;
         return null;
     }
@@ -312,11 +385,14 @@
     var lastGameplayState = null;
     var gameplayStateTimer = null;
 
-    function evaluateGameplayState() {
-        var state = detectGameplayState();
+    function setGameplayState(state) {
         if (state === null || state === lastGameplayState) return;
         lastGameplayState = state;
         postGameplayState(state);
+    }
+
+    function evaluateGameplayState() {
+        setGameplayState(detectGameplayState());
     }
 
     function scheduleGameplayEval() {
@@ -348,8 +424,23 @@
         }
     } catch (e) { /* MutationObserver unavailable — click fallback remains */ }
 
-    // Clicks catch transitions driven purely by JS state changes.
-    document.addEventListener('click', scheduleGameplayEval, true);
+    // Capture-phase clicks: classify the tapped button immediately so the
+    // host sees the transition the instant Play/Start or a back-to-title
+    // control is pressed — even in games whose screens have no standard
+    // ids. The DOM heuristic re-verifies 150ms later so a misclassified
+    // click self-corrects once the game finishes its screen swap.
+    document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest
+            ? e.target.closest('button, [role="button"], .btn, a')
+            : null;
+        var verdict = classifyGameButton(el);
+        if (verdict !== null) {
+            setGameplayState(verdict);
+            setTimeout(evaluateGameplayState, 150);
+            return;
+        }
+        scheduleGameplayEval();
+    }, true);
 
     // Initial evaluation on DOM ready, plus delayed re-checks for games
     // that swap screens shortly after their async init completes.
