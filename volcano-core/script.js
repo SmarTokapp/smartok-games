@@ -41,9 +41,20 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Molten rock underground is called?","a":"Magma","wrong":["Lava","Obsidian","Basalt"]},{"q":"Magma on the surface is called?","a":"Lava","wrong":["Magma","Ash","Pumice"]},{"q":"The Pacific volcanic zone is the?","a":"Ring of Fire","wrong":["Fire Belt","Lava Line","Hot Zone"]},{"q":"Earth’s outermost layer?","a":"Crust","wrong":["Mantle","Outer core","Inner core"]},{"q":"Largest tectonic plate?","a":"Pacific Plate","wrong":["African","Eurasian","North American"]},{"q":"Pompeii was destroyed by?","a":"Mount Vesuvius","wrong":["Mount Etna","Mount St. Helens","Krakatoa"]},{"q":"Scale for earthquake magnitude?","a":"Richter","wrong":["Celsius","Beaufort","Fujita"]},{"q":"The supercontinent that split apart?","a":"Pangaea","wrong":["Atlantis","Mu","Lemuria"]},{"q":"Earth’s center layer?","a":"Inner core","wrong":["Outer core","Mantle","Crust"]},{"q":"Instrument detecting earthquakes?","a":"Seismograph","wrong":["Barometer","Anemometer","Thermometer"]},{"q":"Most volcanoes form at?","a":"Plate boundaries","wrong":["Ocean centers","Deserts","The equator"]},{"q":"Tallest volcano in the solar system?","a":"Olympus Mons","wrong":["Mount Everest","Mauna Kea","Kilimanjaro"]},{"q":"Most tsunamis are caused by?","a":"Undersea earthquakes","wrong":["Hurricanes","Tides","Heavy rain"]},{"q":"Shield volcanoes have?","a":"Gentle slopes","wrong":["Steep cones","No lava","Only ash"]},{"q":"Plates sliding sideways past each other?","a":"Transform boundary","wrong":["Convergent","Divergent","Subduction"]},{"q":"The mantle is mostly?","a":"Solid rock (flowing slowly)","wrong":["Liquid metal","Gas","Water"]}]};
 
+
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

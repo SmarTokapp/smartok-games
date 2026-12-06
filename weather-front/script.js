@@ -41,9 +41,20 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Clouds that bring storms?","a":"Cumulonimbus","wrong":["Cirrus","Stratus","Altocumulus"]},{"q":"Wispy high clouds?","a":"Cirrus","wrong":["Cumulus","Stratus","Nimbus"]},{"q":"Flat gray cloud layers?","a":"Stratus","wrong":["Cirrus","Cumulus","Cumulonimbus"]},{"q":"Instrument measuring rainfall?","a":"Rain gauge","wrong":["Barometer","Anemometer","Thermometer"]},{"q":"Instrument measuring wind?","a":"Anemometer","wrong":["Barometer","Rain gauge","Hygrometer"]},{"q":"Instrument measuring pressure?","a":"Barometer","wrong":["Thermometer","Anemometer","Rain gauge"]},{"q":"Rotating storm over land?","a":"Tornado","wrong":["Hurricane","Monsoon","Blizzard"]},{"q":"Ocean heat-driven storm?","a":"Hurricane","wrong":["Tornado","Blizzard","Dust storm"]},{"q":"Frozen rain pellets?","a":"Hail","wrong":["Snow","Sleet","Rain"]},{"q":"Thunder follows?","a":"Lightning","wrong":["Rain","Wind","Clouds"]},{"q":"A cold front brings?","a":"Cooler air","wrong":["Warmer air","No change","Tropical heat"]},{"q":"Fog is a?","a":"Low cloud","wrong":["High cloud","Storm","Front"]},{"q":"Monsoon season brings?","a":"Heavy rain","wrong":["Snow","Drought","Hail"]},{"q":"Instrument measuring temperature?","a":"Thermometer","wrong":["Barometer","Anemometer","Rain gauge"]},{"q":"Snowflakes have how many sides?","a":"6","wrong":["4","8","5"]},{"q":"A rainbow needs?","a":"Sun + rain","wrong":["Snow + wind","Clouds only","Thunder"]}]};
 
+
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
