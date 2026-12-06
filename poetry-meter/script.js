@@ -41,10 +41,15 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Haiku","5-7-5 syllables"],["Sonnet","14 lines"],["Limerick","5 lines, AABBA"],["Villanelle","19 lines with refrains"],["Ballad","Story in verse"],["Ode","Poem of praise"],["Epic","Long heroic tale"],["Tanka","5-7-5-7-7 syllables"],["Cinquain","5-line poem"],["Elegy","Mourning poem"],["Acrostic","First letters spell a word"],["Free verse","No fixed meter"],["Ghazal","Couplets with refrain"],["Sestina","Six stanzas of six"],["Pantoum","Interlocking quatrains"],["Concrete poem","Shape forms an image"],["Terza rima","ABA BCB rhyme"],["Blank verse","Unrhymed iambic pentameter"],["Rondeau","15 lines with refrain"],["Eclogue","Pastoral dialogue"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs) || DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
   const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const picks = [...activePairs()].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

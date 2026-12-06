@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Sputnik 1 (1957)","Gagarin orbit (1961)","Apollo 11 Moon (1969)","ISS launched (1998)","James Webb (2021)"],["Sputnik 1 (1957)","Laika in orbit (1957)","Gagarin (1961)","Tereshkova (1963)","Apollo 11 (1969)"],["Apollo 11 (1969)","Voyager 1 (1977)","Hubble (1990)","ISS (1998)","Curiosity Mars (2012)"],["Vostok 1 (1961)","Apollo 11 (1969)","STS-1 Shuttle (1981)","Falcon 9 landing (2015)"],["V-2 rocket (1944)","Sputnik (1957)","Apollo (1969)","Shuttle (1981)","Starship test (2023)"],["Mercury program","Gemini program","Apollo program","Shuttle era","Artemis program"],["Stage 1 (booster)","Stage 2","Stage 3 (payload to orbit)"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

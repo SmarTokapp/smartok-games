@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"A 45° angle is?","a":"Acute","wrong":["Obtuse","Right","Straight"]},{"q":"A 90° angle is?","a":"Right","wrong":["Acute","Obtuse","Reflex"]},{"q":"A 120° angle is?","a":"Obtuse","wrong":["Acute","Right","Straight"]},{"q":"A 180° angle is?","a":"Straight","wrong":["Right","Obtuse","Reflex"]},{"q":"Sides of a triangle?","a":"3","wrong":["4","5","6"]},{"q":"Sides of a pentagon?","a":"5","wrong":["4","6","7"]},{"q":"Sides of a hexagon?","a":"6","wrong":["5","7","8"]},{"q":"Sides of an octagon?","a":"8","wrong":["6","7","9"]},{"q":"Sum of triangle angles?","a":"180°","wrong":["90°","270°","360°"]},{"q":"Angles in a square?","a":"4","wrong":["3","5","6"]},{"q":"Angle between 90° and 180°?","a":"Obtuse","wrong":["Acute","Right","Straight"]},{"q":"Angle less than 90°?","a":"Acute","wrong":["Obtuse","Right","Reflex"]},{"q":"Sides of a decagon?","a":"10","wrong":["8","9","12"]},{"q":"Sum of square angles?","a":"360°","wrong":["180°","270°","90°"]},{"q":"Sides of a quadrilateral?","a":"4","wrong":["3","5","6"]},{"q":"A shape with 7 sides?","a":"Heptagon","wrong":["Hexagon","Octagon","Pentagon"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

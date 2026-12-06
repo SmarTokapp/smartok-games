@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Wild penguins live in the?","a":"Southern Hemisphere","wrong":["Arctic","Both poles","Tropics"]},{"q":"Polar bears live in the?","a":"Arctic","wrong":["Antarctica","Both poles","The Andes"]},{"q":"The Arctic is mostly?","a":"Frozen ocean","wrong":["Continent","Desert land","Islands only"]},{"q":"Antarctica is a?","a":"Continent","wrong":["Ocean","Island","Country"]},{"q":"Which pole is colder?","a":"South Pole","wrong":["North Pole","Both equal","The equator"]},{"q":"First to reach the South Pole?","a":"Roald Amundsen","wrong":["Robert Scott","Ernest Shackleton","Robert Peary"]},{"q":"Aurora borealis occurs near the?","a":"North Pole","wrong":["Equator","Tropic of Cancer","Sahara"]},{"q":"Inuit people are native to the?","a":"Arctic","wrong":["Antarctica","Amazon","Siberian steppe"]},{"q":"The midnight sun means the Sun?","a":"Never sets","wrong":["Never rises","Splits in two","Turns blue"]},{"q":"The ice covering Antarctica is an?","a":"Ice sheet","wrong":["Valley glacier","Cirque","Iceberg"]},{"q":"Antarctica is governed by?","a":"The Antarctic Treaty","wrong":["The USA","The UN council","Norway"]},{"q":"Icebergs break off from?","a":"Glaciers","wrong":["Sea ice only","Rivers","Mountains"]},{"q":"Weddell seals live near?","a":"Antarctica","wrong":["Greenland","Hawaii","Madagascar"]},{"q":"The Arctic Circle is about?","a":"66.5°N","wrong":["23.5°N","90°N","45°N"]},{"q":"Permafrost is?","a":"Permanently frozen ground","wrong":["Dry ice","Glacier water","Snow dunes"]},{"q":"The Antarctic Treaty was signed in?","a":"1959","wrong":["1945","1975","1901"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

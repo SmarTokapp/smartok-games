@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"V equals?","a":"5","wrong":["4","6","10"]},{"q":"X equals?","a":"10","wrong":["5","20","50"]},{"q":"L equals?","a":"50","wrong":["10","100","500"]},{"q":"C equals?","a":"100","wrong":["50","500","1000"]},{"q":"D equals?","a":"500","wrong":["50","100","1000"]},{"q":"M equals?","a":"1000","wrong":["100","500","5000"]},{"q":"IV equals?","a":"4","wrong":["6","5","9"]},{"q":"IX equals?","a":"9","wrong":["11","4","8"]},{"q":"XII equals?","a":"12","wrong":["11","13","22"]},{"q":"XX equals?","a":"20","wrong":["10","30","40"]},{"q":"XL equals?","a":"40","wrong":["60","90","10"]},{"q":"XC equals?","a":"90","wrong":["40","110","60"]},{"q":"How do you write 15?","a":"XV","wrong":["VX","XIIII","XVV"]},{"q":"How do you write 30?","a":"XXX","wrong":["XXL","XVV","XL"]},{"q":"How do you write 60?","a":"LX","wrong":["XL","XXXXXX","LL"]},{"q":"III equals?","a":"3","wrong":["4","2","30"]},{"q":"Binary 101 in decimal?","a":"5","wrong":["3","6","101"]},{"q":"Hex F in decimal?","a":"15","wrong":["16","14","6"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Voltage is measured in?","a":"Volts","wrong":["Amps","Ohms","Watts"]},{"q":"Current is measured in?","a":"Amperes","wrong":["Volts","Ohms","Joules"]},{"q":"Resistance is measured in?","a":"Ohms","wrong":["Volts","Amps","Watts"]},{"q":"Ohm’s law states?","a":"V = I × R","wrong":["V = I / R","V = I + R","V = I − R"]},{"q":"Best conductor listed?","a":"Copper","wrong":["Rubber","Glass","Wood"]},{"q":"A good insulator?","a":"Rubber","wrong":["Copper","Silver","Aluminum"]},{"q":"Series circuits share the same?","a":"Current","wrong":["Voltage","Resistance","Battery count"]},{"q":"Parallel circuits share the same?","a":"Voltage","wrong":["Current","Resistance","Length"]},{"q":"Electrical power is measured in?","a":"Watts","wrong":["Volts","Ohms","Amps"]},{"q":"Like magnetic poles?","a":"Repel","wrong":["Attract","Vanish","Merge"]},{"q":"Solar panels convert light to?","a":"Electricity","wrong":["Fuel","Sound","Heat only"]},{"q":"AC stands for?","a":"Alternating current","wrong":["Active circuit","Ampere current","Atomic charge"]},{"q":"Which is renewable energy?","a":"Wind","wrong":["Coal","Oil","Natural gas"]},{"q":"A battery stores energy as?","a":"Chemical","wrong":["Nuclear","Light","Sound"]},{"q":"LED stands for?","a":"Light-emitting diode","wrong":["Low-energy device","Light electric dome","Long electron drive"]},{"q":"A fuse protects a circuit by?","a":"Breaking when overloaded","wrong":["Adding voltage","Storing charge","Blocking light"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
