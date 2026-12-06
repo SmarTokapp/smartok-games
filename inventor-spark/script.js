@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Telephone","Alexander Graham Bell"],["Light bulb","Thomas Edison"],["Airplane","Wright Brothers"],["Printing press","Johannes Gutenberg"],["World Wide Web","Tim Berners-Lee"],["Radio","Guglielmo Marconi"],["Theory of relativity","Albert Einstein"],["Penicillin","Alexander Fleming"],["Dynamite","Alfred Nobel"],["Improved steam engine","James Watt"],["Polio vaccine","Jonas Salk"],["Basketball","James Naismith"],["Television","John Logie Baird"],["Analytical Engine","Charles Babbage"],["X-rays","Wilhelm Röntgen"],["Helicopter","Igor Sikorsky"],["Astronomical telescope","Galileo Galilei"],["Periodic table","Dmitri Mendeleev"],["Electric motor","Michael Faraday"],["Pasteurization","Louis Pasteur"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

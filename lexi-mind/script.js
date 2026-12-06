@@ -440,9 +440,27 @@ function shuffleArray(array) {
   return shuffled;
 }
 
+// Resolve the active language's localized question bank for categories that
+// have GAME_CONTENT entries (synonyms, definitions). Anagram and word-complete
+// categories are alphabet puzzles and intentionally stay in English.
+function localizedQuestions(category) {
+  const base = questions[category];
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][category];
+  if (!bank || !bank.length) return base;
+  return base.map((q, i) => {
+    const l = bank[i];
+    if (!l) return q;
+    const text = l.q || l.question;
+    const answers = l.a || l.answers;
+    if (!text || !answers) return q;
+    return { question: text, answers: answers, correct: (l.c != null ? l.c : q.correct) };
+  });
+}
+
 // Initialize Available Questions
 function initializeAvailableQuestions(category) {
-  const categoryQuestions = questions[category];
+  const categoryQuestions = localizedQuestions(category);
   gameState.availableQuestions = shuffleArray(categoryQuestions);
 }
 

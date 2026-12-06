@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Binary 1010 in decimal?","a":"10","wrong":["8","12","5"]},{"q":"Binary 0111 in decimal?","a":"7","wrong":["6","8","9"]},{"q":"Binary 1111 in decimal?","a":"15","wrong":["14","16","8"]},{"q":"Binary 1001 in decimal?","a":"9","wrong":["11","7","10"]},{"q":"Binary 0101 in decimal?","a":"5","wrong":["4","6","3"]},{"q":"Binary 1100 in decimal?","a":"12","wrong":["10","14","11"]},{"q":"1 AND 0 equals?","a":"0","wrong":["1","2","-1"]},{"q":"1 OR 0 equals?","a":"1","wrong":["0","2","-1"]},{"q":"NOT 1 equals?","a":"0","wrong":["1","-1","2"]},{"q":"8 bits make?","a":"1 byte","wrong":["1 bit","1 word","1 nibble"]},{"q":"AND gate is 1 only when?","a":"Both inputs are 1","wrong":["Either input is 1","Both inputs are 0","Inputs differ"]},{"q":"OR gate is 0 only when?","a":"Both inputs are 0","wrong":["Both inputs are 1","Inputs differ","Never"]},{"q":"Binary 0011 in decimal?","a":"3","wrong":["2","4","5"]},{"q":"Binary 1000 in decimal?","a":"8","wrong":["4","6","9"]},{"q":"1 XOR 1 equals?","a":"0","wrong":["1","2","-1"]},{"q":"Binary uses which digits?","a":"0 and 1","wrong":["1 and 2","0 to 9","A and B"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

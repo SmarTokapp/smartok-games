@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Break the ice","Start a conversation"],["Piece of cake","Very easy"],["Hit the books","Study hard"],["Under the weather","Feeling sick"],["Spill the beans","Reveal a secret"],["Cold feet","Nervous before acting"],["Cost an arm and a leg","Very expensive"],["Blessing in disguise","Hidden benefit"],["Beat around the bush","Avoid the point"],["Once in a blue moon","Very rarely"],["Cut corners","Do it cheaply"],["Hit the nail on the head","Exactly right"],["On thin ice","In a risky spot"],["Bite the bullet","Endure something hard"],["Back to square one","Start over"],["Elephant in the room","Obvious ignored issue"],["Burning bridges","Destroying ties"],["Apple of my eye","Someone cherished"],["Raining cats and dogs","Heavy rain"],["Let the cat out","Tell a secret"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

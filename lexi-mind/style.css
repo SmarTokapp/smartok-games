@@ -233,6 +233,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-wrap:anywhere;word-break:break-word;
 }
 
 .answer-options {
@@ -251,6 +252,7 @@ body {
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: center;
+  white-space:normal;overflow-wrap:anywhere;word-break:break-word;
 }
 
 .answer-btn:hover {

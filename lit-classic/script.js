@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["1984","George Orwell"],["Hamlet","William Shakespeare"],["Don Quixote","Miguel de Cervantes"],["Pride and Prejudice","Jane Austen"],["Moby Dick","Herman Melville"],["War and Peace","Leo Tolstoy"],["The Odyssey","Homer"],["Crime and Punishment","Fyodor Dostoevsky"],["Ulysses","James Joyce"],["The Divine Comedy","Dante Alighieri"],["Frankenstein","Mary Shelley"],["Jane Eyre","Charlotte Brontë"],["The Great Gatsby","F. Scott Fitzgerald"],["One Hundred Years of Solitude","Gabriel García Márquez"],["The Little Prince","Antoine de Saint-Exupéry"],["Les Misérables","Victor Hugo"],["Faust","Johann Wolfgang von Goethe"],["Dracula","Bram Stoker"],["Brave New World","Aldous Huxley"],["The Old Man and the Sea","Ernest Hemingway"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {
