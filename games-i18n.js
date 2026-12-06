@@ -225,6 +225,146 @@
         applyDom();
     }
 
+    // ── Gameplay state bridge ─────────────────────────────────────────────
+    // Reports whether the player is on the title/menu screen
+    // (inGameplay: false) or inside an active round/minigame
+    // (inGameplay: true) to the host container — window.parent for web
+    // iframes and window.ReactNativeWebView for the native app. The signal
+    // is deduplicated: it only posts when the detected state changes.
+    //
+    // Detection relies on the shared DOM conventions used across the game
+    // catalog: explicit screen containers (#startScreen/#gameScreen and the
+    // kebab-case variants) take priority, then in-game chrome (back/exit/
+    // home buttons), then a visible start/play button. End-of-round screens
+    // (game over, level complete) intentionally still count as gameplay —
+    // the player has not returned to the menu yet.
+    var GAME_STATE_MENU_SELECTORS = [
+        '#startScreen', '#start-screen', '#menuScreen', '#menu-screen',
+        '#homeScreen', '#home-screen', '#titleScreen', '#title-screen',
+        '#levelSelectScreen', '#gameSelectScreen'
+    ];
+    var GAME_STATE_PLAY_SELECTORS = [
+        '#gameScreen', '#game-screen', '#playScreen', '#play-screen',
+        '#gameplayScreen', '#gameplay-screen', '#roundScreen'
+    ];
+    var GAME_STATE_CHROME_SELECTORS = [
+        '#backBtn', '#back-btn', '.back-btn', '.back-arrow-btn',
+        '#exitGameBtn', '#exit-game-btn', '#homeBtn', '#home-btn', '.home-btn',
+        '#menuBtn', '.menu-btn', '#mainMenuBtn'
+    ];
+    var GAME_STATE_START_SELECTORS = [
+        '#startBtn', '#start-btn', '.start-btn', '#playBtn', '#play-btn'
+    ];
+
+    function gameStateIsShown(el) {
+        if (!el || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' ||
+            cs.visibility === 'collapse' || parseFloat(cs.opacity) === 0) {
+            return false;
+        }
+        var rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+    }
+
+    function gameStateAnyShown(selectors) {
+        for (var i = 0; i < selectors.length; i++) {
+            var nodes = document.querySelectorAll(selectors[i]);
+            for (var j = 0; j < nodes.length; j++) {
+                if (gameStateIsShown(nodes[j])) return true;
+            }
+        }
+        return false;
+    }
+
+    // Returns true/false, or null when the DOM gives no signal (caller keeps
+    // the previous state rather than guessing).
+    function detectGameplayState() {
+        // 1) An explicit menu/title screen is visible → not gameplay.
+        if (gameStateAnyShown(GAME_STATE_MENU_SELECTORS)) return false;
+        // 2) An explicit gameplay screen is visible → gameplay.
+        if (gameStateAnyShown(GAME_STATE_PLAY_SELECTORS)) return true;
+        // 3) In-game chrome (back/exit/home button) is visible → gameplay.
+        if (gameStateAnyShown(GAME_STATE_CHROME_SELECTORS)) return true;
+        // 4) A visible start/play button → still on the menu.
+        if (gameStateAnyShown(GAME_STATE_START_SELECTORS)) return false;
+        return null;
+    }
+
+    function postGameplayState(state) {
+        var payload;
+        try {
+            payload = JSON.stringify({ type: 'GAME_STATE_CHANGE', inGameplay: state });
+        } catch (e) { return; }
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage(payload, '*');
+            }
+        } catch (e) { /* cross-origin parent — ignore */ }
+        try {
+            if (window.ReactNativeWebView &&
+                typeof window.ReactNativeWebView.postMessage === 'function') {
+                window.ReactNativeWebView.postMessage(payload);
+            }
+        } catch (e) { /* RN bridge unavailable — ignore */ }
+    }
+
+    var lastGameplayState = null;
+    var gameplayStateTimer = null;
+
+    function evaluateGameplayState() {
+        var state = detectGameplayState();
+        if (state === null || state === lastGameplayState) return;
+        lastGameplayState = state;
+        postGameplayState(state);
+    }
+
+    function scheduleGameplayEval() {
+        if (gameplayStateTimer || document.hidden) return;
+        gameplayStateTimer = setTimeout(function () {
+            gameplayStateTimer = null;
+            evaluateGameplayState();
+        }, 120);
+    }
+
+    // MutationObserver covers screen swaps driven by class/style/hidden
+    // attribute changes and node insertions/removals anywhere in the game.
+    try {
+        var gameplayObserver = new MutationObserver(scheduleGameplayEval);
+        var observeGameplayDom = function () {
+            if (document.body) {
+                gameplayObserver.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['style', 'class', 'hidden']
+                });
+            }
+        };
+        if (document.body) {
+            observeGameplayDom();
+        } else {
+            document.addEventListener('DOMContentLoaded', observeGameplayDom);
+        }
+    } catch (e) { /* MutationObserver unavailable — click fallback remains */ }
+
+    // Clicks catch transitions driven purely by JS state changes.
+    document.addEventListener('click', scheduleGameplayEval, true);
+
+    // Initial evaluation on DOM ready, plus delayed re-checks for games
+    // that swap screens shortly after their async init completes.
+    function initGameplayState() {
+        evaluateGameplayState();
+        setTimeout(evaluateGameplayState, 300);
+        setTimeout(evaluateGameplayState, 1000);
+        setTimeout(evaluateGameplayState, 2500);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGameplayState);
+    } else {
+        initGameplayState();
+    }
+
     window.GamesI18n = {
         t: function (key) { return dict[key] || STRINGS[DEFAULT_LANG][key] || key; },
         lang: function () { return currentLang; },
