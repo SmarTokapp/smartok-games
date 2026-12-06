@@ -43,9 +43,16 @@ const QTIME = 5000;
 
 const DATA = {"facts":[{"s":"Force = mass × acceleration","v":true},{"s":"Gravity pulls objects upward","v":false},{"s":"Light travels faster than sound","v":true},{"s":"Newton's 1st law is inertia","v":true},{"s":"The unit of force is the Watt","v":false},{"s":"Velocity is a vector","v":true},{"s":"Objects fall at different speeds in a vacuum","v":false},{"s":"Friction opposes motion","v":true},{"s":"Energy can be destroyed","v":false},{"s":"m/s² is a unit of acceleration","v":true},{"s":"Mass and weight are the same thing","v":false},{"s":"Sound needs a medium to travel","v":true},{"s":"The unit of energy is the Joule","v":true},{"s":"Momentum = mass × velocity","v":true},{"s":"Magnets attract all metals","v":false},{"s":"Action and reaction are equal and opposite","v":true}]};
 
+function activeFacts(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].facts) || null;
+  return DATA.facts.map((f, i) => (bank && bank[i]) ? { s: bank[i], v: f.v } : f);
+}
+
 function nextRound(){
   answering = false; clearAnswerFx();
-  cur = DATA.facts[Math.floor(Math.random()*DATA.facts.length)];
+  const facts = activeFacts();
+  cur = facts[Math.floor(Math.random()*facts.length)];
   $('qText').textContent = cur.s;
   const bar = $('tbar');
   bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth;

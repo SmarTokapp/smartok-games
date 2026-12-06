@@ -40,10 +40,20 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Vitamin C is abundant in?","a":"Citrus fruits","wrong":["Beef","Rice","Cheese"]},{"q":"Macronutrients are protein, carbs and?","a":"Fats","wrong":["Vitamins","Minerals","Water"]},{"q":"Calcium mainly strengthens?","a":"Bones","wrong":["Eyes","Skin","Hair"]},{"q":"Scurvy is caused by lack of?","a":"Vitamin C","wrong":["Vitamin D","Iron","Calcium"]},{"q":"Vitamin D is produced by?","a":"Sunlight","wrong":["Sleep","Exercise","Water"]},{"q":"Iron deficiency causes?","a":"Anemia","wrong":["Scurvy","Rickets","Goiter"]},{"q":"Which is a fat-soluble vitamin?","a":"Vitamin A","wrong":["Vitamin C","Vitamin B12","Folate"]},{"q":"Carbohydrates mainly provide?","a":"Energy","wrong":["Structure","Immunity","Hormones"]},{"q":"Fiber primarily aids?","a":"Digestion","wrong":["Vision","Hearing","Bone growth"]},{"q":"Protein building blocks are?","a":"Amino acids","wrong":["Fatty acids","Glucose","Nucleotides"]},{"q":"Iodine deficiency causes?","a":"Goiter","wrong":["Anemia","Scurvy","Beriberi"]},{"q":"Water-soluble vitamins are B and?","a":"C","wrong":["A","D","K"]},{"q":"Rickets is caused by lack of?","a":"Vitamin D","wrong":["Vitamin C","Iron","Zinc"]},{"q":"Whole grains are rich in?","a":"Fiber","wrong":["Sugar","Fat","Caffeine"]},{"q":"The body’s preferred quick energy?","a":"Glucose","wrong":["Protein","Fiber","Minerals"]},{"q":"Which of these is a protein source?","a":"Lentils","wrong":["Apple","Olive oil","White bread"]}]};
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

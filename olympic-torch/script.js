@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Ancient Games (776 BC)","First modern Games (1896)","First Winter Games (1924)","First Tokyo Games (1964)"],["Athens 1896","Paris 1900","London 1908","Tokyo 1964","Sydney 2000"],["Paris 1900","Berlin 1936","London 1948","Los Angeles 1984","Rio 2016"],["Gold (1st)","Silver (2nd)","Bronze (3rd)"],["100m sprint","400m lap","1500m race","Marathon (42 km)"],["Torch lit in Olympia","Torch relay","Opening ceremony","Events","Closing ceremony"],["Pentathlon (5 events)","Heptathlon (7 events)","Decathlon (10 events)"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

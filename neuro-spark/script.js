@@ -40,10 +40,20 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Brain lobe for vision?","a":"Occipital","wrong":["Frontal","Temporal","Parietal"]},{"q":"Lobe for decision making?","a":"Frontal","wrong":["Occipital","Temporal","Parietal"]},{"q":"Lobe for hearing?","a":"Temporal","wrong":["Frontal","Occipital","Parietal"]},{"q":"Lobe for touch?","a":"Parietal","wrong":["Frontal","Occipital","Temporal"]},{"q":"Reflexes are handled by?","a":"Spinal cord","wrong":["Cerebrum","Cerebellum","Thalamus"]},{"q":"The smell organ system?","a":"Olfactory","wrong":["Optic","Auditory","Vestibular"]},{"q":"Balance organ is in the?","a":"Inner ear","wrong":["Eye","Nose","Throat"]},{"q":"Neurons communicate via?","a":"Synapses","wrong":["Veins","Bones","Muscles"]},{"q":"Part joining brain halves?","a":"Corpus callosum","wrong":["Cerebellum","Hippocampus","Amygdala"]},{"q":"The memory center?","a":"Hippocampus","wrong":["Cerebellum","Medulla","Cortex"]},{"q":"Fight-or-flight hormone?","a":"Adrenaline","wrong":["Insulin","Melatonin","Dopamine"]},{"q":"The cerebellum controls?","a":"Coordination","wrong":["Vision","Hearing","Taste"]},{"q":"Eyes detect?","a":"Light","wrong":["Sound","Heat","Pressure"]},{"q":"Skin mainly senses?","a":"Touch","wrong":["Sound","Light","Smell"]},{"q":"Number of classic senses?","a":"5","wrong":["4","6","7"]},{"q":"The fastest body signal?","a":"Reflex","wrong":["Thought","Memory","Dream"]}]};
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

@@ -301,6 +301,19 @@ const questions = {
     { question: "The fall of the Soviet Union was in 1991.", answers: ["TRUE", "FALSE"], correct: 0 }
   ]
 };
+// Localized question bank override (GAME_CONTENT[lang][category])
+function activeQuestions(cat){
+  const base = questions[cat] || [];
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][cat];
+  if(!bank || !bank.length) return base;
+  return base.map((q,i)=>{
+    const l = bank[i];
+    if(typeof l === "string") return {question:l, answers:q.answers, correct:q.correct};
+    return (l && l.q) ? {question:l.q, answers:l.a || q.answers, correct:(l.c!=null?l.c:q.correct)} : q;
+  });
+}
+
 
 // Initialize Audio Context
 function initAudio() {
@@ -415,7 +428,8 @@ function shuffleArray(array) {
 
 // Shuffle Bag System - Refill and shuffle category indices
 function refillAndShuffleCategory(category) {
-  const totalQuestions = questions[category].length;
+  const aq = activeQuestions(category);
+  const totalQuestions = aq.length;
   const indices = Array.from({ length: totalQuestions }, (_, i) => i);
   availableQuestions[category] = shuffleArray(indices);
 }
@@ -431,7 +445,7 @@ function getNextQuestion() {
   
   // Pop the next index
   const nextIndex = availableQuestions[category].pop();
-  return questions[category][nextIndex];
+  return activeQuestions(category)[nextIndex];
 }
 
 // Update Mute Button
@@ -548,14 +562,14 @@ function loadQuestion() {
   // Create True button
   const trueBtn = document.createElement('button');
   trueBtn.className = 'answer-btn btn-true';
-  trueBtn.textContent = 'TRUE';
+  trueBtn.textContent = t('true');
   trueBtn.onclick = () => handleAnswer(0, trueBtn);
   answerOptions.appendChild(trueBtn);
   
   // Create False button
   const falseBtn = document.createElement('button');
   falseBtn.className = 'answer-btn btn-false';
-  falseBtn.textContent = 'FALSE';
+  falseBtn.textContent = t('false');
   falseBtn.onclick = () => handleAnswer(1, falseBtn);
   answerOptions.appendChild(falseBtn);
   

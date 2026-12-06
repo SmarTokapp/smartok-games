@@ -40,9 +40,15 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"sets":[["Sunlight zone","Twilight zone","Midnight zone","Abyssal zone","Hadal zone"],["Tide pool","Coral reef","Open ocean","Deep sea","Trench"],["Plankton","Shrimp","Fish","Seal","Orca"],["Phytoplankton","Zooplankton","Small fish","Tuna","Shark"],["Surface","200m","1000m","4000m","11000m"],["Clownfish","Sea turtle","Dolphin","Orca","Blue whale"]]};
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

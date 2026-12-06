@@ -49,3 +49,9 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160d
 .over-title{font-size:34px;text-shadow:0 0 16px var(--bad);margin-bottom:14px}
 .score-line{font-size:18px;margin:4px}
 .new-best{color:var(--acc2);font-weight:800;font-size:18px;margin:10px;text-shadow:0 0 12px var(--acc2)}
+/* i18n text wrap */
+.tile, .opt, .pair, .answer-btn, .choice-card, .btn-true, .btn-false, .q-card, .card {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

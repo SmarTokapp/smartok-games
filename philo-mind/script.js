@@ -41,10 +41,15 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Socrates","The questioning method"],["Plato","Theory of Forms"],["Aristotle","Logic & empiricism"],["Confucius","Virtue & harmony"],["René Descartes","\"I think, therefore I am\""],["Immanuel Kant","Categorical imperative"],["John Locke","Natural rights"],["Friedrich Nietzsche","Will to power"],["Jean-Paul Sartre","Existentialism"],["Sun Tzu","Strategy & warfare"],["Marcus Aurelius","Stoicism"],["Adam Smith","The invisible hand"],["Karl Marx","Class struggle"],["Simone de Beauvoir","Feminist ethics"],["Søren Kierkegaard","Leap of faith"],["David Hume","Skepticism"],["Thomas Hobbes","Social contract"],["Voltaire","Freedom of speech"],["Lao Tzu","Wu wei (flow)"],["Hypatia","Mathematics & astronomy"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs) || DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
   const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const picks = [...activePairs()].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

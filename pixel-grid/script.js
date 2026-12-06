@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"RGB stands for?","a":"Red Green Blue","wrong":["Red Gray Black","Real Graphic Base","Raster Grid Block"]},{"q":"Hex code for pure white?","a":"#FFFFFF","wrong":["#000000","#FF0000","#00FF00"]},{"q":"Hex code for pure black?","a":"#000000","wrong":["#FFFFFF","#111111","#0F0F0F"]},{"q":"Hex code for pure red?","a":"#FF0000","wrong":["#00FF00","#0000FF","#FFFF00"]},{"q":"A pixel is?","a":"The smallest image unit","wrong":["A color model","A file type","A printer"]},{"q":"1080p resolution is?","a":"1920×1080","wrong":["1280×720","3840×2160","640×480"]},{"q":"4K UHD resolution is?","a":"3840×2160","wrong":["1920×1080","2560×1440","1280×720"]},{"q":"CMYK is used for?","a":"Printing","wrong":["Screens","Video","Audio"]},{"q":"JPEG is best for?","a":"Photos","wrong":["Logos","Text","Transparency"]},{"q":"PNG supports?","a":"Transparency","wrong":["Video","Sound","3D"]},{"q":"GIF is famous for?","a":"Short animations","wrong":["3D models","Raw photos","Vectors"]},{"q":"Vector graphics scale?","a":"Without quality loss","wrong":["With pixelation","Only smaller","Only larger"]},{"q":"Aspect ratio 16:9 is?","a":"Widescreen","wrong":["Square","Portrait","Ultra-cinema"]},{"q":"The alpha channel controls?","a":"Transparency","wrong":["Brightness","Contrast","Sharpness"]},{"q":"Rule of thirds splits a frame into?","a":"9 parts","wrong":["4 parts","16 parts","2 parts"]},{"q":"Complementary colors sit?","a":"Opposite on the wheel","wrong":["Side by side","Inside the wheel","Only in shadows"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

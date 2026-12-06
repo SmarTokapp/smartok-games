@@ -747,3 +747,9 @@ body {
     color: #00ffaa;
     text-shadow: 0 0 10px rgba(0, 255, 170, 0.4);
 }
+/* i18n text wrap */
+.tile, .opt, .pair, .answer-btn, .choice-card, .btn-true, .btn-false, .q-card, .card {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
