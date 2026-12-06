@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"1/2 equals?","a":"50%","wrong":["25%","75%","33%"]},{"q":"2/4 simplifies to?","a":"1/2","wrong":["1/3","2/3","1/4"]},{"q":"1/4 equals?","a":"25%","wrong":["50%","20%","40%"]},{"q":"3/9 simplifies to?","a":"1/3","wrong":["1/2","2/3","3/4"]},{"q":"3/4 equals?","a":"75%","wrong":["70%","60%","80%"]},{"q":"4/8 simplifies to?","a":"1/2","wrong":["1/4","2/3","3/4"]},{"q":"1/5 equals?","a":"20%","wrong":["15%","25%","50%"]},{"q":"5/10 simplifies to?","a":"1/2","wrong":["1/5","2/5","1/4"]},{"q":"2/5 equals?","a":"40%","wrong":["20%","50%","60%"]},{"q":"6/8 simplifies to?","a":"3/4","wrong":["1/2","2/3","4/5"]},{"q":"1/10 equals?","a":"10%","wrong":["1%","20%","5%"]},{"q":"10/15 simplifies to?","a":"2/3","wrong":["1/2","3/5","5/6"]},{"q":"1/3 is about?","a":"33%","wrong":["30%","25%","40%"]},{"q":"4/5 equals?","a":"80%","wrong":["75%","60%","85%"]},{"q":"9/12 simplifies to?","a":"3/4","wrong":["2/3","1/2","4/5"]},{"q":"0.5 as a fraction?","a":"1/2","wrong":["1/3","2/3","1/4"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

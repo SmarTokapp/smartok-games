@@ -268,8 +268,24 @@ function shuffleArray(array) {
 }
 
 // Initialize Available Questions
+function localizedQuestions(category) {
+  const base = questions[category] || [];
+  const lang = (window.GamesI18n && GamesI18n.lang && GamesI18n.lang()) || 'en';
+  const loc = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][category]) || null;
+  if (!loc) return base;
+  return base.map((q, i) => {
+    const l = loc[i];
+    if (l == null) return q;
+    if (typeof l === 'string') return { question: l, answers: q.answers, correct: q.correct };
+    if (Array.isArray(l) && Array.isArray(l[1]) && l[1].length === q.answers.length) {
+      return { question: l[0], answers: l[1], correct: q.correct };
+    }
+    return q;
+  });
+}
+
 function initializeAvailableQuestions(category) {
-  const categoryQuestions = questions[category];
+  const categoryQuestions = localizedQuestions(category);
   gameState.availableQuestions = shuffleArray(categoryQuestions);
 }
 

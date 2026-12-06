@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"The rainforest’s topmost layer?","a":"Emergent","wrong":["Canopy","Understory","Forest floor"]},{"q":"The dense roof layer is the?","a":"Canopy","wrong":["Forest floor","Understory","Shrub layer"]},{"q":"The largest rainforest on Earth?","a":"Amazon","wrong":["Congo","Daintree","Borneo"]},{"q":"Rainforests hold roughly what share of land species?","a":"About half","wrong":["5%","10%","90%"]},{"q":"Epiphytes grow on?","a":"Other plants","wrong":["Rivers","Sand","Ice"]},{"q":"The biggest driver of deforestation?","a":"Agriculture","wrong":["Tourism","Fishing","Hiking"]},{"q":"Rainforests help regulate Earth’s?","a":"Climate","wrong":["Orbit","Tides","Gravity"]},{"q":"Lianas are?","a":"Climbing vines","wrong":["Frogs","Big cats","Fungi"]},{"q":"Sloths live mostly in the?","a":"Canopy","wrong":["Forest floor","Rivers","Caves"]},{"q":"Which layer gets the least light?","a":"Forest floor","wrong":["Canopy","Emergent","Understory"]},{"q":"The second-largest rainforest?","a":"Congo Basin","wrong":["Amazon","Borneo","Madagascar"]},{"q":"The orangutan’s home rainforest?","a":"Borneo & Sumatra","wrong":["Amazon","Congo","Madagascar"]},{"q":"Jaguars live in?","a":"The Americas","wrong":["Africa","Asia","Australia"]},{"q":"Forest-floor decomposers include?","a":"Fungi & insects","wrong":["Eagles","Monkeys","Jaguars"]},{"q":"Reforestation means?","a":"Replanting forests","wrong":["Cutting trees","Burning","Draining land"]},{"q":"Most rainforest nutrients are stored in?","a":"Living plants","wrong":["Deep soil","Rivers","Rocks"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

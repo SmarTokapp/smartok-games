@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Plants make food by?","a":"Photosynthesis","wrong":["Respiration","Digestion","Fermentation"]},{"q":"The green pigment in plants?","a":"Chlorophyll","wrong":["Melanin","Keratin","Hemoglobin"]},{"q":"Gas released by plants?","a":"Oxygen","wrong":["Carbon dioxide","Nitrogen","Hydrogen"]},{"q":"Roots mainly absorb?","a":"Water","wrong":["Sunlight","Oxygen","Chlorophyll"]},{"q":"Plant part that makes seeds?","a":"Flower","wrong":["Leaf","Root","Stem"]},{"q":"Trees that lose leaves yearly?","a":"Deciduous","wrong":["Evergreen","Coniferous","Succulent"]},{"q":"Photosynthesis needs?","a":"Sunlight, water, CO2","wrong":["Darkness, oxygen, salt","Soil, fire, wind","Heat, sugar, oil"]},{"q":"Part carrying water upward?","a":"Stem","wrong":["Leaf","Flower","Seed"]},{"q":"Gas plants take in?","a":"Carbon dioxide","wrong":["Oxygen","Nitrogen","Helium"]},{"q":"Sugar made by plants?","a":"Glucose","wrong":["Fructose only","Lactose","Sucrose only"]},{"q":"Small openings on leaves?","a":"Stomata","wrong":["Veins","Petals","Roots"]},{"q":"Largest rainforest?","a":"Amazon","wrong":["Congo","Borneo","Taiga"]},{"q":"Cacti store?","a":"Water","wrong":["Seeds","Sunlight","Oxygen"]},{"q":"Pollination is done by?","a":"Bees & wind","wrong":["Rocks","Rain only","Roots"]},{"q":"Part that becomes fruit?","a":"Flower ovary","wrong":["Leaf","Stem","Root"]},{"q":"Mushrooms are?","a":"Fungi","wrong":["Plants","Animals","Bacteria"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

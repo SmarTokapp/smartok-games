@@ -231,6 +231,10 @@ body {
   box-shadow: 0 0 10px rgba(0, 119, 190, 0.2);
   text-align: center;
   width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.3;
 }
 
 .answer-btn:hover {

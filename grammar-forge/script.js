@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"\"Run\" is a?","a":"Verb","wrong":["Noun","Adjective","Adverb"]},{"q":"\"Quickly\" is an?","a":"Adverb","wrong":["Adjective","Verb","Noun"]},{"q":"\"Beautiful\" is an?","a":"Adjective","wrong":["Adverb","Verb","Noun"]},{"q":"\"Apple\" is a?","a":"Noun","wrong":["Verb","Adjective","Adverb"]},{"q":"\"Under\" is a?","a":"Preposition","wrong":["Verb","Noun","Adjective"]},{"q":"\"They\" is a?","a":"Pronoun","wrong":["Noun","Verb","Adverb"]},{"q":"\"And\" is a?","a":"Conjunction","wrong":["Preposition","Adverb","Pronoun"]},{"q":"\"She walked\" is?","a":"Past tense","wrong":["Present tense","Future tense","Continuous"]},{"q":"\"I will go\" is?","a":"Future tense","wrong":["Past tense","Present tense","Continuous"]},{"q":"\"He is eating\" is?","a":"Present continuous","wrong":["Past tense","Future tense","Past perfect"]},{"q":"\"Wow!\" is an?","a":"Interjection","wrong":["Noun","Verb","Adjective"]},{"q":"\"Happiness\" is a?","a":"Noun","wrong":["Verb","Adjective","Adverb"]},{"q":"\"The\" is an?","a":"Article","wrong":["Pronoun","Noun","Verb"]},{"q":"\"Sing\" is a?","a":"Verb","wrong":["Noun","Adjective","Preposition"]},{"q":"\"Tall\" is an?","a":"Adjective","wrong":["Noun","Verb","Adverb"]},{"q":"\"Softly\" is an?","a":"Adverb","wrong":["Adjective","Noun","Verb"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
