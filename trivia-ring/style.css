@@ -751,3 +751,6 @@ body {
     color: #00ffaa;
     text-shadow: 0 0 10px rgba(0, 255, 170, 0.4);
 }
+
+/* i18n text wrap */
+.tile,.letter-btn,.word-slot,.slot,.answer-btn,.option-btn,.pair-card,.clue-text,.question-text,.feedback-text{white-space:normal;overflow-wrap:anywhere;word-break:break-word}

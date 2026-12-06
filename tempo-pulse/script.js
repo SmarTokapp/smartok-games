@@ -41,8 +41,16 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Largo (slowest)","Adagio","Andante","Moderato","Allegro","Presto (fastest)"],["pp (softest)","p","mp","mf","f","ff (loudest)"],["Violin","Viola","Cello","Double bass"],["Trumpet","French horn","Trombone","Tuba"],["Soprano","Alto","Tenor","Bass"],["Whole note","Half note","Quarter note","Eighth note"]]};
 
+
+function activeSets() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || null;
+  return bank || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

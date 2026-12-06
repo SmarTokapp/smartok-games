@@ -41,9 +41,20 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Capital of France?","a":"Paris","wrong":["Lyon","Marseille","Nice"]},{"q":"Capital of Japan?","a":"Tokyo","wrong":["Osaka","Kyoto","Nagoya"]},{"q":"Capital of Brazil?","a":"Brasília","wrong":["Rio de Janeiro","São Paulo","Salvador"]},{"q":"Capital of Egypt?","a":"Cairo","wrong":["Alexandria","Giza","Luxor"]},{"q":"Capital of Australia?","a":"Canberra","wrong":["Sydney","Melbourne","Perth"]},{"q":"Capital of Canada?","a":"Ottawa","wrong":["Toronto","Vancouver","Montreal"]},{"q":"Capital of Kenya?","a":"Nairobi","wrong":["Mombasa","Kisumu","Nakuru"]},{"q":"Capital of India?","a":"New Delhi","wrong":["Mumbai","Kolkata","Chennai"]},{"q":"Capital of Argentina?","a":"Buenos Aires","wrong":["Córdoba","Rosario","Mendoza"]},{"q":"Capital of South Korea?","a":"Seoul","wrong":["Busan","Incheon","Daegu"]},{"q":"Egypt is on which continent?","a":"Africa","wrong":["Asia","Europe","South America"]},{"q":"Brazil is on which continent?","a":"South America","wrong":["Africa","North America","Asia"]},{"q":"Japan is on which continent?","a":"Asia","wrong":["Oceania","Europe","Africa"]},{"q":"Norway is on which continent?","a":"Europe","wrong":["Asia","North America","Africa"]},{"q":"Capital of Spain?","a":"Madrid","wrong":["Barcelona","Seville","Valencia"]},{"q":"Capital of Italy?","a":"Rome","wrong":["Milan","Venice","Naples"]},{"q":"Capital of Germany?","a":"Berlin","wrong":["Munich","Hamburg","Frankfurt"]},{"q":"Largest continent?","a":"Asia","wrong":["Africa","Europe","North America"]}]};
 
+
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

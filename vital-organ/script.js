@@ -41,9 +41,20 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Adult resting heart rate is about?","a":"60–100 bpm","wrong":["10–20 bpm","200–300 bpm","5–10 bpm"]},{"q":"The universal blood donor type?","a":"O negative","wrong":["AB positive","A negative","B positive"]},{"q":"The universal blood recipient?","a":"AB positive","wrong":["O negative","A positive","B negative"]},{"q":"The body’s control center?","a":"Brain","wrong":["Heart","Liver","Spine"]},{"q":"Oxygen is carried by?","a":"Red blood cells","wrong":["White cells","Platelets","Hormones"]},{"q":"Clotting is done by?","a":"Platelets","wrong":["Red cells","White cells","Plasma only"]},{"q":"Infection fighters are?","a":"White blood cells","wrong":["Red cells","Platelets","Plasma"]},{"q":"CPR stands for?","a":"Cardiopulmonary resuscitation","wrong":["Chest pressure recovery","Cardiac pulse reset","Central pressure rhythm"]},{"q":"For severe choking you perform the?","a":"Heimlich maneuver","wrong":["CPR","Recovery roll","Splint"]},{"q":"Homeostasis means maintaining?","a":"Internal balance","wrong":["High speed","Growth","Sleep"]},{"q":"The largest internal organ?","a":"Liver","wrong":["Heart","Lung","Brain"]},{"q":"Insulin regulates?","a":"Blood sugar","wrong":["Heart rate","Vision","Hair growth"]},{"q":"BMI estimates?","a":"Body fat","wrong":["Bone density","Blood type","Brain activity"]},{"q":"Normal body temperature is about?","a":"37°C","wrong":["35°C","39°C","33°C"]},{"q":"The diaphragm controls?","a":"Breathing","wrong":["Digestion","Heartbeat","Hearing"]},{"q":"First step for severe bleeding?","a":"Apply direct pressure","wrong":["Give water","Lift the head","Move the victim"]}]};
 
+
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

@@ -41,9 +41,20 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Lines of symmetry in a square?","a":"4","wrong":["2","8","1"]},{"q":"Lines of symmetry in a circle?","a":"Infinite","wrong":["1","4","0"]},{"q":"Equilateral triangle has?","a":"3 lines","wrong":["1 line","4 lines","0 lines"]},{"q":"Rectangle has?","a":"2 lines","wrong":["4 lines","1 line","0 lines"]},{"q":"Letter A has?","a":"1 line","wrong":["2 lines","0 lines","4 lines"]},{"q":"Letter H has?","a":"2 lines","wrong":["1 line","0 lines","4 lines"]},{"q":"A reflection flips over?","a":"A line","wrong":["A point","A circle","A corner"]},{"q":"A rotation turns around?","a":"A point","wrong":["A line","A side","A mirror"]},{"q":"A translation is a?","a":"Slide","wrong":["Flip","Turn","Zoom"]},{"q":"A 90° turn is a?","a":"Quarter turn","wrong":["Half turn","Full turn","Flip"]},{"q":"Isosceles triangle has?","a":"1 line","wrong":["3 lines","2 lines","0 lines"]},{"q":"Regular pentagon has?","a":"5 lines","wrong":["4 lines","6 lines","10 lines"]},{"q":"Regular hexagon has?","a":"6 lines","wrong":["5 lines","4 lines","3 lines"]},{"q":"Scalene triangle has?","a":"0 lines","wrong":["1 line","3 lines","2 lines"]},{"q":"Letter O has?","a":"Infinite lines","wrong":["2 lines","4 lines","1 line"]},{"q":"Letter M has?","a":"1 line","wrong":["0 lines","2 lines","4 lines"]}]};
 
+
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

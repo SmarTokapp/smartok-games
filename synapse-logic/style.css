@@ -504,3 +504,6 @@ body {
     font-size: 18px;
   }
 }
+
+/* i18n text wrap */
+.tile,.letter-btn,.word-slot,.slot,.answer-btn,.option-btn,.pair-card,.clue-text,.question-text,.feedback-text{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
