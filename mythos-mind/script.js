@@ -149,6 +149,19 @@ const questions = {
     { question: "What kills a hydra?", answers: ["Fire", "Water", "Ice", "Earth"], correct: 0 }
   ]
 };
+// Localized question bank override (GAME_CONTENT[lang][category])
+function activeQuestions(cat){
+  const base = questions[cat] || [];
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][cat];
+  if(!bank || !bank.length) return base;
+  return base.map((q,i)=>{
+    const l = bank[i];
+    if(typeof l === "string") return {question:l, answers:q.answers, correct:q.correct};
+    return (l && l.q) ? {question:l.q, answers:l.a || q.answers, correct:(l.c!=null?l.c:q.correct)} : q;
+  });
+}
+
 
 // Initialize Audio Context
 function initAudio() {
@@ -263,7 +276,7 @@ function shuffleArray(array) {
 
 // Initialize Available Questions
 function initializeAvailableQuestions(category) {
-  const categoryQuestions = questions[category];
+  const categoryQuestions = activeQuestions(category);
   gameState.availableQuestions = shuffleArray(categoryQuestions);
 }
 

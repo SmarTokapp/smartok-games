@@ -519,3 +519,9 @@ body {
         max-width: 100%;
     }
 }
+/* i18n text wrap */
+.tile, .opt, .pair, .answer-btn, .choice-card, .btn-true, .btn-false, .q-card, .card {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

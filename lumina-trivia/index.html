@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,7 +20,8 @@
       }
     };
   </script>
-  <script src="../i18n-loader.js"></script>
+  <script src="../games-i18n.js"></script>
+    <script src="../i18n-loader.js"></script>
   <style>
     * {
       margin: 0;
@@ -464,8 +465,12 @@
       border-radius: 25px;
       cursor: pointer;
     }
+  
+    /* i18n text wrap */
+    .choice-card, .question-text { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
   </style>
   
+    <meta name="google" content="notranslate">
 </head>
 <body>
   <!-- Start Screen -->
@@ -491,12 +496,12 @@
         <span class="heart">❤</span>
         <span class="heart">❤</span>
       </div>
-      <div class="score-display" data-i18n="score">Score: <span id="score">0</span></div>
-      <div class="streak-display" data-i18n="streak">Streak: <span id="streak">0</span></div>
+      <div class="score-display"><span data-i18n="score">Score:</span> <span id="score">0</span></div>
+      <div class="streak-display"><span data-i18n="streak">Streak:</span> <span id="streak">0</span></div>
       <button class="audio-btn" id="audio-btn">🔊</button>
     </div>
     <div class="game-area">
-      <div class="level-indicator" data-i18n="level">Level <span id="level">1</span></div>
+      <div class="level-indicator"><span data-i18n="level">Level</span> <span id="level">1</span></div>
       <div class="question-card">
         <span class="category-badge" id="category-badge" data-i18n="generalKnowledge">General Knowledge</span>
         <p class="question-text" id="question-text" data-i18n="loadingQuestion">Loading question...</p>
@@ -511,9 +516,9 @@
   <!-- Game Over Screen -->
   <div id="gameover-screen" class="screen hidden">
     <h1 class="gameover-title" data-i18n="gameOver">GAME OVER</h1>
-    <p class="final-score" data-i18n="finalScore">Final Score: <span id="final-score">0</span></p>
-    <p class="final-streak" data-i18n="bestStreak">Best Streak: <span id="final-streak">0</span></p>
-    <p class="final-score" data-i18n="levelReached">Level Reached: <span id="final-level">1</span></p>
+    <p class="final-score"><span data-i18n="finalScore">Final Score:</span> <span id="final-score">0</span></p>
+    <p class="final-streak"><span data-i18n="bestStreak">Best Streak:</span> <span id="final-streak">0</span></p>
+    <p class="final-score"><span data-i18n="levelReached">Level Reached:</span> <span id="final-level">1</span></p>
     <button class="restart-btn" id="restart-btn" data-i18n="playAgain">PLAY AGAIN</button>
     <button class="menu-btn" id="menu-btn" data-i18n="mainMenu">MAIN MENU</button>
   </div>
@@ -825,7 +830,11 @@
     }
 
     function getRandomQuestion() {
-      const levelQuestions = triviaQuestions[level] || triviaQuestions[1];
+      const __lang = (window.GamesI18n && window.GamesI18n.lang) ? window.GamesI18n.lang() : 'en';
+      const __gc = (window.GAME_CONTENT && window.GAME_CONTENT[__lang]) || null;
+      const __loc = __gc && __gc.questions && __gc.questions[level];
+      const __en = __gc && __gc.questions && __gc.questions[level] ? null : null;
+      const levelQuestions = (__loc && __loc.length ? __loc : null) || triviaQuestions[level] || triviaQuestions[1];
       
       // Initialize pool if empty
       if (questionPool.length === 0) {
@@ -854,7 +863,11 @@
 
     function displayQuestion() {
       currentQuestion = getRandomQuestion();
-      categoryBadge.textContent = currentQuestion.category;
+      {
+        const __cl = (window.GamesI18n && window.GamesI18n.lang) ? window.GamesI18n.lang() : 'en';
+        const __cm = (window.GAME_CONTENT && window.GAME_CONTENT[__cl] && window.GAME_CONTENT[__cl].categories) || null;
+        categoryBadge.textContent = (__cm && __cm[currentQuestion.category]) || currentQuestion.category;
+      }
       questionText.textContent = currentQuestion.question;
       choicesGrid.innerHTML = '';
 
@@ -1042,5 +1055,6 @@
     // Prevent default touch behavior
     document.body.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   </script>
+<script src="game-content.js"></script>
 </body>
 </html>

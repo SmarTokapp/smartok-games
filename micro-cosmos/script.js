@@ -40,10 +40,20 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Insects have how many legs?","a":"6","wrong":["8","4","10"]},{"q":"Spiders have how many legs?","a":"8","wrong":["6","10","4"]},{"q":"A butterfly starts life as?","a":"A caterpillar","wrong":["A moth","A pupa first","A beetle"]},{"q":"Honeybees communicate by?","a":"The waggle dance","wrong":["Singing","Blinking","Color change"]},{"q":"An insect’s body has how many segments?","a":"3","wrong":["2","4","5"]},{"q":"Insect wings attach to the?","a":"Thorax","wrong":["Head","Abdomen","Legs"]},{"q":"Bacteria are classified as?","a":"Prokaryotes","wrong":["Eukaryotes","Viruses","Fungi"]},{"q":"Fungi get energy by?","a":"Absorbing nutrients","wrong":["Photosynthesis","Hunting","Sunlight"]},{"q":"Who first saw microbes (\"animalcules\")?","a":"Van Leeuwenhoek","wrong":["Robert Hooke","Pasteur","Fleming"]},{"q":"Mushrooms are the fruiting bodies of?","a":"Fungi","wrong":["Bacteria","Viruses","Algae"]},{"q":"An ant colony’s egg-layer is the?","a":"Queen","wrong":["Worker","Soldier","Drone"]},{"q":"Termites digest wood using?","a":"Gut microbes","wrong":["Antennae","Wings","Fangs"]},{"q":"Penicillin comes from a?","a":"Mold","wrong":["Mushroom","Bacterium only","Yeast"]},{"q":"Which insect spreads malaria?","a":"Mosquito","wrong":["Tick","Flea","Bee"]},{"q":"Dragonflies are expert?","a":"Predators","wrong":["Pollinators only","Parasites","Decomposers"]},{"q":"An insect’s skeleton is on the?","a":"Outside (exoskeleton)","wrong":["Inside","In the wings","In the head only"]}]};
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

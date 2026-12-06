@@ -136,6 +136,19 @@ const questions = {
         { question: "The Karnak Temple was dedicated to which Egyptian god?", answers: ["Amun-Ra", "Ra", "Osiris", "Anubis"], correct: 0 }
     ]
 };
+// Localized question bank override (GAME_CONTENT[lang][category])
+function activeQuestions(cat){
+  const base = questions[cat] || [];
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang][cat];
+  if(!bank || !bank.length) return base;
+  return base.map((q,i)=>{
+    const l = bank[i];
+    if(typeof l === "string") return {question:l, answers:q.answers, correct:q.correct};
+    return (l && l.q) ? {question:l.q, answers:l.a || q.answers, correct:(l.c!=null?l.c:q.correct)} : q;
+  });
+}
+
 
 // Game State
 let currentCategory = null;
@@ -277,7 +290,7 @@ function shuffleArray(array) {
 
 // Get shuffled questions without repetition
 function getShuffledQuestions(category) {
-    const categoryQuestions = questions[category];
+    const categoryQuestions = activeQuestions(category);
     const availableIndices = categoryQuestions.map((_, index) => index);
     const shuffledIndices = shuffleArray(availableIndices);
     

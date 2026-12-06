@@ -40,9 +40,15 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"sets":[["Talc (1)","Gypsum (2)","Calcite (3)","Fluorite (4)","Apatite (5)"],["Gypsum (2)","Calcite (3)","Apatite (5)","Quartz (7)","Topaz (8)"],["Calcite (3)","Fluorite (4)","Quartz (7)","Corundum (9)","Diamond (10)"],["Talc (1)","Apatite (5)","Feldspar (6)","Topaz (8)","Diamond (10)"],["Fluorite (4)","Orthoclase (6)","Quartz (7)","Corundum (9)"],["Opal","Amethyst","Emerald","Sapphire","Diamond"],["Talc","Gypsum","Calcite","Fluorite","Apatite","Feldspar","Quartz","Topaz","Corundum","Diamond"]]};
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

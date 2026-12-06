@@ -40,10 +40,20 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Kilo- means?","a":"1,000","wrong":["100","10,000","1,000,000"]},{"q":"Milli- means?","a":"0.001 (thousandth)","wrong":["0.01","0.1","1,000"]},{"q":"Centi- means?","a":"0.01 (hundredth)","wrong":["0.001","100","10"]},{"q":"Mega- means?","a":"1,000,000","wrong":["1,000","100,000","1 billion"]},{"q":"SI unit of length?","a":"Meter","wrong":["Foot","Mile","Inch"]},{"q":"SI unit of mass?","a":"Kilogram","wrong":["Gram","Pound","Liter"]},{"q":"SI unit of time?","a":"Second","wrong":["Minute","Hour","Day"]},{"q":"SI unit of temperature?","a":"Kelvin","wrong":["Celsius","Fahrenheit","Rankine"]},{"q":"SI unit of electric current?","a":"Ampere","wrong":["Volt","Ohm","Watt"]},{"q":"How many cm in 1 m?","a":"100","wrong":["10","1,000","50"]},{"q":"How many m in 1 km?","a":"1,000","wrong":["100","10,000","500"]},{"q":"How many grams in 1 kg?","a":"1,000","wrong":["100","10","10,000"]},{"q":"1 liter equals how many ml?","a":"1,000","wrong":["100","10","500"]},{"q":"Nano- means?","a":"One billionth","wrong":["One millionth","One thousandth","One billion"]},{"q":"SI unit of substance amount?","a":"Mole","wrong":["Liter","Gram","Joule"]},{"q":"SI unit of energy?","a":"Joule","wrong":["Watt","Newton","Pascal"]}]};
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

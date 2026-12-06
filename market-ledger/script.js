@@ -40,10 +40,20 @@ let level = 1, seq = [], expect = 0, cur = null, lock = false, qcount = 0, selEl
 const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Prices rise when demand is?","a":"Higher than supply","wrong":["Lower than supply","Equal to supply","Zero"]},{"q":"Compounding earns interest on?","a":"Interest too","wrong":["Deposits only","Fees","Taxes"]},{"q":"A budget tracks?","a":"Income & expenses","wrong":["Stock prices","Weather","Calories"]},{"q":"Inflation means prices?","a":"Rise over time","wrong":["Fall over time","Stay flat","Disappear"]},{"q":"GDP measures?","a":"Total economic output","wrong":["Population","Gold reserves","Debt only"]},{"q":"A stock represents?","a":"Ownership share","wrong":["A loan","A tax","A bond"]},{"q":"A bond is essentially?","a":"A loan to the issuer","wrong":["Ownership share","A commodity","Currency"]},{"q":"Diversification reduces?","a":"Risk","wrong":["Returns always","Taxes","Time"]},{"q":"Scarcity forces?","a":"Choices","wrong":["Growth","Savings","Imports"]},{"q":"Opportunity cost is?","a":"The next best option lost","wrong":["Total cost","Profit","Tax"]},{"q":"Profit equals revenue minus?","a":"Costs","wrong":["Sales","Demand","Wages only"]},{"q":"A central bank controls?","a":"Monetary policy","wrong":["Elections","Trade routes","Stock picks"]},{"q":"Deflation means prices?","a":"Fall over time","wrong":["Rise","Stay flat","Double"]},{"q":"An emergency fund covers?","a":"Unexpected expenses","wrong":["Vacations","Luxuries","Stocks"]},{"q":"When supply increases, prices tend to?","a":"Fall","wrong":["Rise","Stay flat","Vanish"]},{"q":"Trade lets nations?","a":"Specialize & exchange","wrong":["Print money","Avoid work","Ban imports"]}]};
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
