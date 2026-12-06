@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Red","Orange","Yellow","Green","Blue","Indigo","Violet"],["Radio waves","Microwaves","Infrared","Visible light","Ultraviolet","X-rays"],["Red","Orange","Yellow","Green"],["Green","Blue","Indigo","Violet"],["Infrared","Red light","Green light","Violet light","Ultraviolet"],["Microwave","Infrared","Visible light","Ultraviolet"]]};
 
+function activeSets(){
+  const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

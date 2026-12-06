@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"UN headquarters city?","a":"New York","wrong":["Geneva","Paris","Brussels"]},{"q":"UN Security Council permanent members?","a":"5","wrong":["10","15","7"]},{"q":"The World Court (ICJ) sits in?","a":"The Hague","wrong":["Geneva","Brussels","Strasbourg"]},{"q":"WHO headquarters city?","a":"Geneva","wrong":["New York","Paris","Rome"]},{"q":"EU founding members in 1957?","a":"6","wrong":["4","9","12"]},{"q":"A constitution defines?","a":"Fundamental laws","wrong":["Tax rates","Trade deals","Election dates"]},{"q":"Democracy literally means?","a":"Rule by the people","wrong":["Rule by one","Rule by few","Rule by law"]},{"q":"Suffrage means the right to?","a":"Vote","wrong":["Speak","Travel","Work"]},{"q":"How many branches in US government?","a":"3","wrong":["2","4","5"]},{"q":"The UN was founded in?","a":"1945","wrong":["1919","1955","1939"]},{"q":"NATO is a?","a":"Military alliance","wrong":["Trade bloc","Currency union","World court"]},{"q":"A dictatorship concentrates power in?","a":"One ruler","wrong":["Parliament","Courts","Voters"]},{"q":"The Geneva Conventions cover?","a":"Conduct of war","wrong":["Trade rules","Borders","Climate"]},{"q":"UN veto power is held by?","a":"Permanent Council members","wrong":["All members","Secretary-General","General Assembly"]},{"q":"UNESCO protects?","a":"Culture & heritage","wrong":["Trade","Armies","Currencies"]},{"q":"A referendum is a?","a":"Direct popular vote","wrong":["Parliamentary debate","Court ruling","Treaty"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

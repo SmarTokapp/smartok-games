@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"2, 4, 8, 16, ?","a":"32","wrong":["24","20","64"]},{"q":"1, 1, 2, 3, 5, ?","a":"8","wrong":["6","7","9"]},{"q":"5, 10, 15, ?","a":"20","wrong":["18","25","30"]},{"q":"1, 4, 9, 16, ?","a":"25","wrong":["20","24","36"]},{"q":"7, 14, 21, ?","a":"28","wrong":["24","35","30"]},{"q":"3, 6, 12, ?","a":"24","wrong":["18","20","36"]},{"q":"1, 3, 5, 7, ?","a":"9","wrong":["8","10","11"]},{"q":"10, 20, 30, ?","a":"40","wrong":["35","50","60"]},{"q":"100, 90, 80, ?","a":"70","wrong":["60","75","85"]},{"q":"2, 3, 5, 7, 11, ?","a":"13","wrong":["12","14","15"]},{"q":"If A=1, B=2 — 3-1-20 spells?","a":"CAT","wrong":["BAT","DOG","COT"]},{"q":"If A=1 — 2-1-20 spells?","a":"BAT","wrong":["CAT","BET","BOT"]},{"q":"4, 8, 12, 16, ?","a":"20","wrong":["18","24","22"]},{"q":"1, 2, 4, 8, ?","a":"16","wrong":["12","10","14"]},{"q":"9, 18, 27, ?","a":"36","wrong":["30","45","54"]},{"q":"Z, X, V, T, ?","a":"R","wrong":["S","P","Q"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["N (0°)","NE (45°)","E (90°)","SE (135°)","S (180°)","SW (225°)","W (270°)","NW (315°)"],["N","NNE","NE","ENE","E","ESE","SE","SSE"],["Equator (0°)","Tropic of Cancer (23.5°N)","Arctic Circle (66.5°N)","North Pole (90°N)"],["South Pole (90°S)","Antarctic Circle (66.5°S)","Tropic of Capricorn (23.5°S)","Equator (0°)"],["Street map","City map","Country map","World map"],["Prime Meridian (0°)","90°E","180° (Date Line)"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && window.GamesI18n.lang && window.GamesI18n.lang()) || 'en';
+  const sets = window.GAME_CONTENT && window.GAME_CONTENT[lang] && window.GAME_CONTENT[lang].sets;
+  return (sets && sets.length) ? sets : DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets(); const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

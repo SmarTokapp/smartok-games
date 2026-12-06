@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"A for loop repeats?","a":"A block of code","wrong":["One number","A variable","A file"]},{"q":"Array index starts at?","a":"0","wrong":["1","-1","10"]},{"q":"true/false data type?","a":"Boolean","wrong":["String","Integer","Float"]},{"q":"if/else makes?","a":"A conditional choice","wrong":["A loop","A variable","A function"]},{"q":"x = 5 performs?","a":"Assignment","wrong":["Comparison","Deletion","Printing"]},{"q":"A variable stores?","a":"A value","wrong":["A loop","A screen","A bug"]},{"q":"A loop that never ends?","a":"Infinite loop","wrong":["For loop","While loop","Nested loop"]},{"q":"A function returns?","a":"A value","wrong":["A variable","A loop","A class"]},{"q":"Text data type?","a":"String","wrong":["Boolean","Integer","Array"]},{"q":"// in JavaScript means?","a":"Comment","wrong":["Division","Multiplication","Import"]},{"q":"Array length counts?","a":"Elements","wrong":["Bytes","Loops","Functions"]},{"q":"A while loop runs while?","a":"Condition is true","wrong":["Condition is false","Never","Once"]},{"q":"A \"bug\" is?","a":"An error in code","wrong":["A feature","A loop","A variable"]},{"q":"Index 2 is which element?","a":"Third","wrong":["Second","First","Fourth"]},{"q":"JSON is a?","a":"Data format","wrong":["Language","Loop","Bug type"]},{"q":"A function is called using?","a":"Parentheses ()","wrong":["Brackets []","Braces {}","Slashes //"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
