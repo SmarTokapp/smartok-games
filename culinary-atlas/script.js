@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Sushi","Japan"],["Paella","Spain"],["Tacos","Mexico"],["Croissant","France"],["Pad Thai","Thailand"],["Biryani","India"],["Pizza","Italy"],["Peking duck","China"],["Moussaka","Greece"],["Pho","Vietnam"],["Kimchi","South Korea"],["Feijoada","Brazil"],["Kebab","Turkey"],["Wiener schnitzel","Austria"],["Poutine","Canada"],["Ceviche","Peru"],["Falafel","Egypt"],["Borscht","Ukraine"],["Tagine","Morocco"],["Bratwurst","Germany"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

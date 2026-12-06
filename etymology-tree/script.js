@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["bio-","Life"],["geo-","Earth"],["hydro-","Water"],["tele-","Far / distant"],["photo-","Light"],["phon-","Sound"],["graph-","Write"],["chron-","Time"],["-meter","Measure"],["port-","Carry"],["dict-","Say"],["scrib-","Write"],["vid- / vis-","See"],["aud-","Hear"],["spec-","Look"],["duc-","Lead"],["struct-","Build"],["ject-","Throw"],["rupt-","Break"],["ped-","Foot"],["cred-","Believe"],["bene-","Good"],["mal-","Bad"],["corp-","Body"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

@@ -462,8 +462,21 @@ function startGame(category) {
     nextQuestion();
 }
 
+function localizedCategoryQuestions(category) {
+    const lang = (window.GamesI18n && window.GamesI18n.lang && window.GamesI18n.lang()) || "en";
+    const loc = window.GAME_CONTENT && window.GAME_CONTENT[lang] && window.GAME_CONTENT[lang][category];
+    const base = questions[category] || [];
+    if (!loc || !loc.length) return base;
+    return base.map((q, i) => {
+        const e = loc[i];
+        if (e == null) return q;
+        if (typeof e === "string") return { question: e, answers: q.answers, correct: q.correct };
+        return { question: e[0], answers: e[1], correct: q.correct };
+    });
+}
+
 function nextQuestion() {
-    const categoryQuestions = shuffleArray(questions[gameState.category]);
+    const categoryQuestions = shuffleArray(localizedCategoryQuestions(gameState.category));
     gameState.currentQuestion = categoryQuestions[0];
     
     elements.currentCategory.textContent = gameState.category.charAt(0).toUpperCase() + gameState.category.slice(1);

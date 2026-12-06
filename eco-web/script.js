@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Sun","Grass","Rabbit","Fox"],["Sun","Algae","Fish","Bear"],["Acorn","Mouse","Snake","Hawk"],["Phytoplankton","Zooplankton","Small fish","Shark"],["Grass","Grasshopper","Frog","Snake","Hawk"],["Leaves","Caterpillar","Bird","Cat"],["Sun","Flower","Bee","Bear"],["Plants","Deer","Wolf"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang && GamesI18n.lang()) || 'en';
+  const sets = window.GAME_CONTENT && window.GAME_CONTENT[lang] && window.GAME_CONTENT[lang].sets;
+  return (sets && sets.length) ? sets : DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets(); const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

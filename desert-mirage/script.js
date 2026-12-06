@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"The largest hot desert?","a":"Sahara","wrong":["Gobi","Mojave","Kalahari"]},{"q":"The largest cold desert?","a":"Antarctica","wrong":["Sahara","Gobi","Mojave"]},{"q":"Cacti store water in their?","a":"Stems","wrong":["Roots only","Flowers","Thorns"]},{"q":"Camels store fat in their?","a":"Humps","wrong":["Stomachs","Legs","Necks"]},{"q":"A mirage is caused by?","a":"Light refraction","wrong":["Hallucination","Dust storms","Heat waves only"]},{"q":"Deserts are defined by?","a":"Low rainfall","wrong":["High heat only","Sand dunes","No life"]},{"q":"The driest non-polar desert?","a":"Atacama","wrong":["Sahara","Gobi","Mojave"]},{"q":"Fennec foxes use big ears to?","a":"Release heat","wrong":["Fly","Dig faster","Swim"]},{"q":"An oasis forms around?","a":"Underground water","wrong":["Oil","Lava","Salt"]},{"q":"Kangaroo rats survive without?","a":"Drinking water","wrong":["Sleep","Air","Shade"]},{"q":"Desert plants’ long roots seek?","a":"Groundwater","wrong":["Sunlight","Wind","Sand"]},{"q":"Dunes are shaped by?","a":"Wind","wrong":["Rivers","Tides","Earthquakes"]},{"q":"The Gobi desert spans?","a":"China & Mongolia","wrong":["Africa","Australia","South America"]},{"q":"Nocturnal means active at?","a":"Night","wrong":["Dawn","Noon","Dusk"]},{"q":"Desertification means land becoming?","a":"Desert","wrong":["Forest","Wetland","Island"]},{"q":"Death Valley is in?","a":"The USA","wrong":["Mexico","Egypt","Chile"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

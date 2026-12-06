@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"HTTPS encrypts data using?","a":"TLS/SSL","wrong":["FTP","SMTP","Telnet"]},{"q":"A strong password should?","a":"Mix characters & length","wrong":["Be your birthday","Be \"password123\"","Be shared"]},{"q":"Phishing is?","a":"Fake messages stealing data","wrong":["A firewall","A virus scan","Encryption"]},{"q":"Two-factor authentication adds?","a":"A second verification step","wrong":["A second password only","More speed","Extra ads"]},{"q":"A firewall does what?","a":"Filters network traffic","wrong":["Cools the CPU","Speeds up Wi-Fi","Stores files"]},{"q":"Ransomware does what?","a":"Encrypts files for payment","wrong":["Speeds up your PC","Backs up data","Blocks ads"]},{"q":"Public Wi-Fi is safest with?","a":"A VPN","wrong":["No password","Open tabs","Bluetooth on"]},{"q":"A \"zero-day\" is?","a":"An unknown unpatched flaw","wrong":["A holiday","Old software","A backup"]},{"q":"Social engineering exploits?","a":"Human trust","wrong":["Hardware faults","Weather","Speed limits"]},{"q":"Malware is short for?","a":"Malicious software","wrong":["Manual software","Mail software","Maximum software"]},{"q":"Encryption turns data into?","a":"Unreadable ciphertext","wrong":["Images","Sound","Faster data"]},{"q":"A software patch fixes?","a":"Security vulnerabilities","wrong":["Screen size","Battery life","Speakers"]},{"q":"Suspicious links should be?","a":"Avoided & reported","wrong":["Clicked fast","Shared","Bookmarked"]},{"q":"End-to-end encryption means?","a":"Only sender & receiver can read","wrong":["Anyone can read","Your ISP can read","Public access"]},{"q":"A botnet is a network of?","a":"Infected devices","wrong":["Servers only","Routers","Cables"]},{"q":"Strong passwords are best stored in?","a":"A password manager","wrong":["Sticky notes","Email drafts","Text messages"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';
