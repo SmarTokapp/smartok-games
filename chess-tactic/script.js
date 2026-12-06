@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Pawn (1)","Bishop (3)","Rook (5)","Queen (9)"],["Pawn (1)","Knight (3)","Rook (5)","Queen (9)"],["a-file","b-file","c-file","d-file","e-file","f-file","g-file","h-file"],["Rank 1","Rank 2","Rank 3","Rank 4","Rank 5","Rank 6","Rank 7","Rank 8"],["Queen (1)","Rook (2)","Pawn (8)"],["King (1)","Bishop (2)","Pawn (8)"],["Rook (a1)","Knight (b1)","Bishop (c1)","Queen (d1)","King (e1)"]]};
 
+function activeSets(){
+  const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

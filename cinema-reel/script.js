@@ -41,10 +41,17 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Psycho","Alfred Hitchcock"],["2001: A Space Odyssey","Stanley Kubrick"],["Citizen Kane","Orson Welles"],["Jaws","Steven Spielberg"],["Pulp Fiction","Quentin Tarantino"],["The Godfather","Francis Ford Coppola"],["Seven Samurai","Akira Kurosawa"],["Roma","Alfonso Cuarón"],["Parasite","Bong Joon-ho"],["Vertigo","Alfred Hitchcock"],["E.T.","Steven Spielberg"],["Spirited Away","Hayao Miyazaki"],["Casablanca","Michael Curtiz"],["Blade Runner","Ridley Scott"],["La Dolce Vita","Federico Fellini"],["Inception","Christopher Nolan"],["The Shining","Stanley Kubrick"],["Cinema Paradiso","Giuseppe Tornatore"],["Alien","Ridley Scott"],["Pan’s Labyrinth","Guillermo del Toro"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const pairs = window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs;
+  return (pairs && pairs.length) ? pairs : DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
-  const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const AP = activePairs();
+  const n = Math.min(AP.length, Math.min(5, 3 + Math.floor(level/2)));
+  const picks = [...AP].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

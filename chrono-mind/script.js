@@ -275,9 +275,29 @@ function shuffleArray(array) {
     return shuffled;
 }
 
+// Localized question bank: merges window.GAME_CONTENT[lang] sparse entries
+// over the English base bank. Entries are either "question" (question only,
+// English answers fallback) or ["question", ["a1","a2","a3","a4"]] (both).
+// Answer order is preserved so `correct` indexes remain valid.
+function localizedQuestions(category) {
+    const base = questions[category] || [];
+    const lang = (window.GamesI18n && GamesI18n.lang()) || 'en';
+    const localized = window.GAME_CONTENT && window.GAME_CONTENT[lang] && window.GAME_CONTENT[lang][category];
+    if (!localized) return base;
+    return base.map((q, i) => {
+        const entry = localized[i];
+        if (entry == null) return q;
+        if (typeof entry === 'string') return { ...q, question: entry };
+        if (Array.isArray(entry) && Array.isArray(entry[1])) {
+            return { ...q, question: entry[0], answers: entry[1] };
+        }
+        return q;
+    });
+}
+
 // Get shuffled questions without repetition
 function getShuffledQuestions(category) {
-    const categoryQuestions = questions[category];
+    const categoryQuestions = localizedQuestions(category);
     const availableIndices = categoryQuestions.map((_, index) => index);
     const shuffledIndices = shuffleArray(availableIndices);
     

@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Wheel (3500 BC)","Printing press (1440)","Telescope (1608)","Telephone (1876)"],["Pyramids (2560 BC)","Roman Empire (27 BC)","Middle Ages (500)","Renaissance (1400)","Industrial Revolution (1760)"],["Steam engine (1712)","Light bulb (1879)","Airplane (1903)","Moon landing (1969)","Smartphone (2007)"],["First computer (1946)","Internet (1983)","World Wide Web (1991)","Smartphone (2007)"],["Writing (3400 BC)","Paper (105)","Printing press (1440)","Typewriter (1868)"],["Gunpowder (900)","Compass (1100)","Telescope (1608)","Steam engine (1712)"]]};
 
+function activeSets(){
+  const lang = (typeof GamesI18n !== 'undefined' && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);
