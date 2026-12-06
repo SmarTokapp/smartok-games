@@ -709,3 +709,10 @@ body {
     color: #00ffaa;
     text-shadow: 0 0 10px rgba(0, 255, 170, 0.4);
 }
+
+/* Phase 9: allow translated text to wrap */
+.tile, .opt, .pair-btn, .set-btn, .opt-btn, .ans-btn, .choice, .option, button, .label, .word, .q-text, .stat-label, .level-label, .score-label, .credits-label {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

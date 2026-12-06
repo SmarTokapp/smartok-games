@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Dawn","Noon","Dusk","Midnight"],["New moon","Crescent","First quarter","Gibbous","Full moon"],["Winter solstice","Spring equinox","Summer solstice","Autumn equinox"],["1 second","1 minute","1 hour","1 day","1 week","1 month"],["UTC-5 (New York)","UTC+0 (London)","UTC+1 (Paris)","UTC+9 (Tokyo)","UTC+12 (Auckland)"],["Stonehenge (~3000 BC)","Egyptian calendar (~2700 BC)","Julian calendar (45 BC)","Gregorian calendar (1582)"],["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

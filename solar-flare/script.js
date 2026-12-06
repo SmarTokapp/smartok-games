@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"How many moons does Mars have?","a":"2","wrong":["1","3","4"]},{"q":"The largest planet?","a":"Jupiter","wrong":["Saturn","Earth","Neptune"]},{"q":"The closest star to Earth?","a":"The Sun","wrong":["Proxima Centauri","Sirius","Vega"]},{"q":"Constellation with a 3-star belt?","a":"Orion","wrong":["Lyra","Cassiopeia","Cygnus"]},{"q":"A light-year measures?","a":"Distance","wrong":["Time","Speed","Brightness"]},{"q":"Famous rings belong to?","a":"Saturn","wrong":["Jupiter","Mars","Venus"]},{"q":"Our home galaxy?","a":"Milky Way","wrong":["Andromeda","Triangulum","Whirlpool"]},{"q":"First person on the Moon?","a":"Neil Armstrong","wrong":["Buzz Aldrin","Yuri Gagarin","Michael Collins"]},{"q":"The hottest planet?","a":"Venus","wrong":["Mercury","Mars","Jupiter"]},{"q":"Dwarf planet in the asteroid belt?","a":"Ceres","wrong":["Pluto","Eris","Haumea"]},{"q":"Stars are mostly made of?","a":"Hydrogen","wrong":["Helium","Oxygen","Carbon"]},{"q":"A fully lit moon phase?","a":"Full moon","wrong":["New moon","Crescent","Quarter"]},{"q":"The \"Red Planet\"?","a":"Mars","wrong":["Jupiter","Venus","Mercury"]},{"q":"A shooting star is a?","a":"Meteor","wrong":["Comet","Asteroid","Satellite"]},{"q":"The Big Dipper belongs to?","a":"Ursa Major","wrong":["Orion","Leo","Taurus"]},{"q":"How many zodiac constellations?","a":"12","wrong":["10","13","8"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

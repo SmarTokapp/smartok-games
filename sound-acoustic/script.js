@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Sound cannot travel through?","a":"A vacuum","wrong":["Water","Air","Steel"]},{"q":"Loudness is measured in?","a":"Decibels","wrong":["Hertz","Watts","Meters"]},{"q":"Frequency is measured in?","a":"Hertz","wrong":["Decibels","Amps","Volts"]},{"q":"High pitch means?","a":"High frequency","wrong":["High amplitude","Low frequency","Slow waves"]},{"q":"Sound travels fastest through?","a":"Solids","wrong":["Liquids","Gases","A vacuum"]},{"q":"Human hearing range is about?","a":"20–20,000 Hz","wrong":["2–200 Hz","200–2,000 Hz","20,000–200,000 Hz"]},{"q":"An echo is sound being?","a":"Reflected","wrong":["Absorbed","Created","Amplified"]},{"q":"Louder sound means larger?","a":"Amplitude","wrong":["Frequency","Wavelength","Speed"]},{"q":"Sound below human hearing is?","a":"Infrasound","wrong":["Ultrasound","Infrared","Supersonic"]},{"q":"Sound above human hearing is?","a":"Ultrasound","wrong":["Infrasound","Infrared","Subsonic"]},{"q":"Speed of sound in air is about?","a":"343 m/s","wrong":["34 m/s","3,430 m/s","30,000 m/s"]},{"q":"Sound is what kind of wave?","a":"Longitudinal","wrong":["Transverse","Electromagnetic","Circular"]},{"q":"Bats navigate using?","a":"Echolocation","wrong":["Magnetism","Vision only","Smell"]},{"q":"A tuning fork produces?","a":"A pure tone","wrong":["White noise","Static","Silence"]},{"q":"The Doppler effect changes perceived?","a":"Pitch","wrong":["Color","Brightness","Temperature"]},{"q":"Resonance occurs when frequencies?","a":"Match","wrong":["Differ","Stop","Cancel"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

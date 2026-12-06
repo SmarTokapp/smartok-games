@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Correct spelling?","a":"Necessary","wrong":["Neccessary","Neccesary","Necesary"]},{"q":"Correct spelling?","a":"Separate","wrong":["Seperate","Separete","Seperete"]},{"q":"Correct spelling?","a":"Definitely","wrong":["Definately","Definitly","Definetely"]},{"q":"Correct spelling?","a":"Occurrence","wrong":["Occurence","Ocurrence","Occurrance"]},{"q":"Correct spelling?","a":"Embarrass","wrong":["Embarass","Embaras","Embarress"]},{"q":"Correct spelling?","a":"Accommodate","wrong":["Acommodate","Accomodate","Acomodate"]},{"q":"Correct spelling?","a":"Rhythm","wrong":["Rythm","Rythym","Rithm"]},{"q":"Correct spelling?","a":"Millennium","wrong":["Millenium","Milennium","Milenium"]},{"q":"Correct spelling?","a":"Conscience","wrong":["Concience","Consience","Conscense"]},{"q":"Correct spelling?","a":"Privilege","wrong":["Priviledge","Privilage","Previlege"]},{"q":"Correct spelling?","a":"Questionnaire","wrong":["Questionaire","Questionnair","Questionaire"]},{"q":"Correct spelling?","a":"Receive","wrong":["Recieve","Receeve","Riceive"]},{"q":"Prefix \"pre-\" means?","a":"Before","wrong":["After","Against","Above"]},{"q":"Suffix \"-less\" means?","a":"Without","wrong":["Full of","More","Again"]},{"q":"Root \"bio\" means?","a":"Life","wrong":["Earth","Water","Time"]},{"q":"Root \"geo\" means?","a":"Earth","wrong":["Life","Far","Light"]},{"q":"Root \"tele\" means?","a":"Far","wrong":["Near","Sound","Write"]},{"q":"Suffix \"-ology\" means?","a":"Study of","wrong":["Fear of","Without","Full of"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

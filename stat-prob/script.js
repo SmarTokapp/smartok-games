@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Impossible (0)","Unlikely (0.25)","Even chance (0.5)","Likely (0.75)","Certain (1)"],["Ace draw (4/52)","Die roll = 4 (1/6)","Two heads (1/4)","Coin heads (1/2)"],["2! = 2","3! = 6","4! = 24","5! = 120","6! = 720"],["Sum of 2 (1 way)","Sum of 4 (3 ways)","Sum of 5 (4 ways)","Sum of 6 (5 ways)","Sum of 7 (6 ways)"],["Ace (4/52)","Face card (12/52)","Heart (13/52)","Red card (26/52)"],["1 die (6 outcomes)","2 dice (36 outcomes)","3 dice (216 outcomes)"],["2 coins (4 combos)","3 coins (8 combos)","4 coins (16 combos)","5 coins (32 combos)"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);

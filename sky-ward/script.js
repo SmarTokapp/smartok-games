@@ -41,9 +41,19 @@ const QTIME = 5000;
 
 const DATA = {"questions":[{"q":"Force that lifts a plane up?","a":"Lift","wrong":["Thrust","Drag","Weight"]},{"q":"Force opposing motion through air?","a":"Drag","wrong":["Lift","Thrust","Gravity"]},{"q":"Year of the first powered flight?","a":"1903","wrong":["1910","1899","1920"]},{"q":"First powered flight pilots?","a":"Wright Brothers","wrong":["Charles Lindbergh","Amelia Earhart","Santos-Dumont"]},{"q":"Force pulling a plane down?","a":"Weight","wrong":["Lift","Drag","Thrust"]},{"q":"Force moving a plane forward?","a":"Thrust","wrong":["Lift","Drag","Weight"]},{"q":"A sonic boom happens when flying?","a":"Faster than sound","wrong":["At takeoff","While landing","In clouds"]},{"q":"The \"black box\" is actually which color?","a":"Orange","wrong":["Black","White","Red"]},{"q":"Instrument that measures altitude?","a":"Altimeter","wrong":["Compass","Tachometer","Gyroscope"]},{"q":"Supersonic airliner retired in 2003?","a":"Concorde","wrong":["Boeing 747","Airbus A380","DC-3"]},{"q":"First solo nonstop Atlantic flight?","a":"Charles Lindbergh","wrong":["Amelia Earhart","Chuck Yeager","Howard Hughes"]},{"q":"Fastest air-breathing manned jet?","a":"SR-71 Blackbird","wrong":["F-16 Falcon","Concorde","Spitfire"]},{"q":"Which control surfaces manage roll?","a":"Ailerons","wrong":["Rudder","Elevator","Spoilers"]},{"q":"The rudder controls?","a":"Yaw","wrong":["Roll","Pitch","Speed"]},{"q":"Mach number measures speed relative to?","a":"The speed of sound","wrong":["Light speed","Wind speed","Orbital speed"]},{"q":"Bernoulli’s principle helps explain?","a":"Lift","wrong":["Drag","Radar","Fuel flow"]}]};
 
+function activeQuestions() {
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  const bank = (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].questions) || null;
+  return DATA.questions.map((q, i) => {
+    const l = bank && bank[i];
+    return (l && l.q) ? { q: l.q, a: l.a || q.a, wrong: l.w || q.wrong } : q;
+  });
+}
+
 function nextRound(){
   lock = false;
-  cur = DATA.questions[Math.floor(Math.random()*DATA.questions.length)];
+  const pool = activeQuestions();
+  cur = pool[Math.floor(Math.random()*pool.length)];
   const opts = [cur.a, ...cur.wrong].sort(() => Math.random() - 0.5);
   $('qText').textContent = cur.q;
   const b = $('board'); b.innerHTML = '';

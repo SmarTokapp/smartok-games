@@ -41,10 +41,15 @@ const QTIME = 5000;
 
 const DATA = {"pairs":[["Cyrillic","Russian"],["Kanji","Japanese"],["Hangul","Korean"],["Arabic script","Arabic"],["Devanagari","Hindi"],["Latin alphabet","English"],["Greek alphabet","Greek"],["Hebrew alphabet","Hebrew"],["Thai script","Thai"],["Georgian script","Georgian"],["Hieroglyphs","Ancient Egypt"],["Cuneiform","Sumerian"],["Runes","Norse"],["Braille","Tactile reading"],["Cherokee syllabary","Cherokee"],["Tamil script","Tamil"],["Bengali script","Bengali"],["Amharic script","Ethiopian"],["Khmer script","Cambodian"],["Mongolian script","Mongolian"]],"useCols":true};
 
+function activePairs(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].pairs) || DATA.pairs;
+}
+
 function nextRound(){
   selEl = null;
   const n = Math.min(DATA.pairs.length, Math.min(5, 3 + Math.floor(level/2)));
-  const picks = [...DATA.pairs].sort(() => Math.random() - 0.5).slice(0, n);
+  const picks = [...activePairs()].sort(() => Math.random() - 0.5).slice(0, n);
   left = picks.length;
   const lc = $('colL'), rc = $('colR'); lc.innerHTML = ''; rc.innerHTML = '';
   [...picks].sort(() => Math.random() - 0.5).forEach(p => {

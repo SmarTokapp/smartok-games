@@ -41,8 +41,14 @@ const QTIME = 5000;
 
 const DATA = {"sets":[["Romulus (753 BC)","Republic (509 BC)","Caesar (49 BC)","Augustus (27 BC)","Fall of Rome (476 AD)"],["Stone Age","Bronze Age","Iron Age","Classical Era","Middle Ages"],["Ancient Egypt (3100 BC)","Ancient Greece (800 BC)","Roman Empire (27 BC)","Byzantine Empire (330)"],["Hammurabi (1750 BC)","Alexander (330 BC)","Caesar (49 BC)","Charlemagne (800)"],["Pyramid of Giza","Colosseum","Great Wall","Machu Picchu"],["Hieroglyphs (3200 BC)","Greek alphabet (800 BC)","Printing press (1440)","Internet (1983)"]]};
 
+function activeSets(){
+  const lang = (window.GamesI18n && GamesI18n.lang) ? GamesI18n.lang() : 'en';
+  return (window.GAME_CONTENT && GAME_CONTENT[lang] && GAME_CONTENT[lang].sets) || DATA.sets;
+}
+
 function nextRound(){
-  const s = DATA.sets[Math.floor(Math.random()*DATA.sets.length)];
+  const sets = activeSets();
+  const s = sets[Math.floor(Math.random()*sets.length)];
   const len = Math.min(s.length, Math.min(6, 3 + Math.floor((level-1)/2)));
   seq = s.slice(0, len); expect = 0;
   const disp = [...seq].sort(() => Math.random() - 0.5);
