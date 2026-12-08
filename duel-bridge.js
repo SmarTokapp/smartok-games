@@ -63,7 +63,12 @@
     var duelRandom = mulberry32(hashSeed(String(seedParam)));
     Math.random = duelRandom;
 
-    // ── 2. Outbound message pipe (iframe parent + RN WebView) ────────────────
+    // ── 2. Outbound message pipe (iframe parent + top + RN WebView + BC) ──────
+    // BroadcastChannel fallback: reaches the portal even if a frame boundary
+    // or webview bridge swallows postMessage.
+    var duelChannel = null;
+    try { duelChannel = new BroadcastChannel('smartok_duel_' + matchUuid); } catch (e) { /* unavailable */ }
+
     function postDuel(payload) {
         var raw;
         try { raw = JSON.stringify(payload); } catch (e) { return; }
@@ -73,11 +78,19 @@
             }
         } catch (e) { /* cross-origin parent — ignore */ }
         try {
+            if (window.top && window.top !== window && window.top !== window.parent) {
+                window.top.postMessage(raw, '*');
+            }
+        } catch (e) { /* cross-origin top — ignore */ }
+        try {
             if (window.ReactNativeWebView &&
                 typeof window.ReactNativeWebView.postMessage === 'function') {
                 window.ReactNativeWebView.postMessage(raw);
             }
         } catch (e) { /* RN bridge unavailable — ignore */ }
+        try {
+            if (duelChannel) duelChannel.postMessage(raw);
+        } catch (e) { /* BroadcastChannel unavailable — ignore */ }
     }
 
     // ── 3. Score / level DOM observation ─────────────────────────────────────
@@ -224,8 +237,6 @@
     // Buttons that only appear on game-over/results screens — used as a
     // game-over TRIGGER regardless of the gameplay-bridge flag.
     var GAMEOVER_BTN_RE = /(play\s*again|try\s*again|main\s*menu|jugar\s*de\s*nuevo)/i;
-    // Extra "back to menu" phrasing for the post-result lockdown only.
-    var MENU_TEXT_RE = /(main\s*menu|back\s*to\s*(the\s*)?(menu|start|home)|men[uú]\s*(principal|de\s*inicio)|hauptmen[uü]|menu\s*principal|メニュー|主菜单|主目錄|القائمة\s*الرئيسية|मुख्य\s*मेनू)/i;
     // Headings/banners/modals whose visible text signals game over.
     var GAMEOVER_TEXT_RE = /(game\s*over|time'?s?\s*up|final\s*score|you\s*(win|lose|won|lost)|fin\s*del\s*juego|juego\s*terminado)/i;
     var GAMEOVER_TEXT_SCAN_MS = 400;
@@ -288,32 +299,8 @@
         return false;
     }
 
-    // Neutralize restart/menu controls — aggressive mode (post-result) also
-    // catches "Main Menu"/"Back to Menu" buttons that only exist on the
-    // game-over screen.
-    var neutralized = [];
-    function lockRestartButtons(aggressive) {
-        var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn, a');
-        for (var i = 0; i < buttons.length; i++) {
-            var el = buttons[i];
-            if (!isShown(el) || !isClickable(el)) continue;
-            var sig = buttonSig(el);
-            var match = RESTART_TEXT_RE.test(sig) ||
-                (aggressive && (GAMEOVER_BTN_RE.test(sig) || MENU_TEXT_RE.test(sig)));
-            if (!match) continue;
-            if (el.__duelLocked) continue;
-            el.__duelLocked = true;
-            neutralized.push(el);
-            try {
-                el.disabled = true;
-                el.style.opacity = '0.4';
-                el.style.pointerEvents = 'none';
-                el.style.cursor = 'default';
-                if (!el.getAttribute('title')) el.setAttribute('title', 'Duel run submitted — waiting for opponent');
-                el.setAttribute('aria-disabled', 'true');
-            } catch (e) { /* ignore */ }
-        }
-    }
+    // Game buttons are NEVER disabled — the portal's result modal owns the
+    // post-match UX. (lockRestartButtons removed entirely per spec.)
 
     // ── 7. Result submission (exactly once per matchUuid) ─────────────────────
     // Peak score seen during the run — if the game resets its score node to
@@ -335,9 +322,6 @@
             durationMs: elapsed(),
             timeline: timeline.slice()
         });
-        // Buttons are ONLY neutralized after DUEL_RESULT has actually been
-        // emitted — never before, so pre-game menus stay clickable.
-        lockRestartButtons(true); // aggressive: also kill "Main Menu" etc.
     }
 
     // ── 8. Main observation loop ─────────────────────────────────────────────
@@ -453,10 +437,7 @@
     setInterval(function () {
         // Poll fallback: covers canvas-only games where DOM score nodes
         // never change (games should call __duelReport('score', ...) then).
-        // Buttons are NEVER locked before the result is emitted; afterwards
-        // we keep aggressive lockdown so late-appearing "Main Menu" buttons
-        // are neutralized too.
-        if (resultSent) lockRestartButtons(true);
+        // Buttons are never locked — game UI stays fully interactive.
         check();
     }, 250);
 
