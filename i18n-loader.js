@@ -435,3 +435,32 @@ if (!window.__SMARTOK_GAMEPLAY_BRIDGE__) {
         console.warn('[duel-bridge] load error:', e);
     }
 })();
+
+// ── Silent media-error guard ────────────────────────────────────────────────
+// Games may reference optional local tracks (e.g. bgm.mp3) that are absent on
+// some deployments. A failed <audio>/<video> load or a rejected play() promise
+// would otherwise surface as an uncaught error — swallow both quietly.
+(function silenceMediaErrors() {
+    try {
+        document.addEventListener('error', function (ev) {
+            var t = ev && ev.target;
+            if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) {
+                try { if (t.pause) t.pause(); } catch (e) { /* ignore */ }
+            }
+        }, true); // capture phase — media error events do not bubble
+
+        if (window.HTMLMediaElement && HTMLMediaElement.prototype &&
+            HTMLMediaElement.prototype.play) {
+            var origPlay = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play = function () {
+                try {
+                    var p = origPlay.apply(this, arguments);
+                    if (p && typeof p.catch === 'function') p.catch(function () {});
+                    return p;
+                } catch (e) {
+                    return Promise.resolve();
+                }
+            };
+        }
+    } catch (e) { /* guard unavailable — non-fatal */ }
+})();

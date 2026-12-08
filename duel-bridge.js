@@ -103,6 +103,20 @@
         return true;
     }
 
+    // Stricter check for game-over UI: the node must be genuinely on screen —
+    // non-zero box, not transparent, not off-screen. Used ONLY for end-of-run
+    // detection so hidden/inactive result DOM can't false-trigger a finish.
+    function isGenuinelyVisible(el) {
+        if (!isShown(el)) return false;
+        try {
+            var cs = window.getComputedStyle(el);
+            if (cs.opacity !== '' && parseFloat(cs.opacity) <= 0.01) return false;
+            var r = el.getBoundingClientRect();
+            if (r.width <= 1 || r.height <= 1) return false;
+        } catch (e) { /* fall through — isShown already passed */ }
+        return true;
+    }
+
     function parseNumeric(text) {
         if (!text) return null;
         // Strip everything except digits, dot, minus, comma → then remove
@@ -224,7 +238,7 @@
             try { nodes = document.querySelectorAll(selectors[i]); }
             catch (e) { continue; }
             for (var j = 0; j < nodes.length; j++) {
-                if (isShown(nodes[j])) return true;
+                if (isGenuinelyVisible(nodes[j])) return true;
             }
         }
         return false;
@@ -266,7 +280,7 @@
         } catch (e) { return false; }
         for (var i = 0; i < nodes.length; i++) {
             var el = nodes[i];
-            if (!isShown(el)) continue;
+            if (!isGenuinelyVisible(el)) continue;
             var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
             if (!t || t.length > 160) continue;
             if (GAMEOVER_TEXT_RE.test(t)) { gameOverTextHit = true; return true; }
@@ -310,7 +324,6 @@
     function submitResult() {
         if (resultSent) return;
         resultSent = true;
-        lockRestartButtons(true); // aggressive: also kill "Main Menu" etc.
         var snap = currentSnapshot();
         var finalScore = snap.score > 0 ? snap.score : (peakScore || snap.score);
         // Final timeline sample so the ghost recording ends on the last score.
@@ -322,13 +335,37 @@
             durationMs: elapsed(),
             timeline: timeline.slice()
         });
+        // Buttons are ONLY neutralized after DUEL_RESULT has actually been
+        // emitted — never before, so pre-game menus stay clickable.
+        lockRestartButtons(true); // aggressive: also kill "Main Menu" etc.
     }
 
     // ── 8. Main observation loop ─────────────────────────────────────────────
+    // Game-over detection is gated on proof that gameplay actually started —
+    // games ship hidden/inactive result DOM (e.g. flora-lab) that would
+    // otherwise false-trigger a finish on the very first poll.
+    var sawGameplayFlag = false;
+    function hasVisibleBoard() {
+        var nodes;
+        try { nodes = document.querySelectorAll('canvas, [class*="board" i], [id*="board" i], [class*="game-area" i], [class*="play-area" i]'); }
+        catch (e) { return false; }
+        for (var i = 0; i < nodes.length; i++) {
+            if (isGenuinelyVisible(nodes[i])) return true;
+        }
+        return false;
+    }
+    function gameplayBegan() {
+        if (sawGameplayFlag || peakScore > 0) return true;
+        // Fallback for games that never emit GAME_STATE_CHANGE: 3s in with a
+        // visible canvas/board counts as active gameplay.
+        return elapsed() >= 3000 && hasVisibleBoard();
+    }
+
     var checkScheduled = false;
     function check() {
         checkScheduled = false;
         if (resultSent) return;
+        if (window.__smartokInGameplay === true) sawGameplayFlag = true;
 
         var snap = currentSnapshot();
         var scoreChanged = lastScore === null || snap.score !== lastScore;
@@ -350,32 +387,37 @@
             pushTimeline(snap.score);
         }
 
-        // (a) Known game-over screens + visible game-over TEXT ("Game Over",
-        // "Final Score", "Time's Up", "You Win/Lose", ES variants…).
-        if (anyShown(GAMEOVER_SELECTORS) || scanGameOverText()) {
-            submitResult();
-            return;
-        }
-        // (b) A visible "Play Again" / "Try Again" / "Main Menu" button is a
-        // game-over signal REGARDLESS of __smartokInGameplay — some games
-        // never flip that flag on their results screen.
-        var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn, a');
-        for (var i = 0; i < buttons.length; i++) {
-            var el = buttons[i];
-            if (isShown(el) && isClickable(el) && GAMEOVER_BTN_RE.test(buttonSig(el))) {
+        // (a)+(b)+(c) DOM-based game-over detection — ONLY once gameplay has
+        // verifiably begun, so pre-game menus and hidden result templates
+        // can't end the run early.
+        if (gameplayBegan()) {
+            // Known game-over screens + visible game-over TEXT ("Game Over",
+            // "Final Score", "Time's Up", "You Win/Lose", ES variants…).
+            if (anyShown(GAMEOVER_SELECTORS) || scanGameOverText()) {
                 submitResult();
                 return;
             }
-        }
-        // (c) Legacy restart-button signal — only when the gameplay bridge
-        // explicitly reports we're back on a menu/results screen, so
-        // mid-round "Restart Level" buttons can't end the duel early.
-        if (window.__smartokInGameplay === false) {
-            for (var j = 0; j < buttons.length; j++) {
-                var el2 = buttons[j];
-                if (isShown(el2) && isRestartButton(el2)) {
+            // A visible "Play Again" / "Try Again" / "Main Menu" button is a
+            // game-over signal REGARDLESS of __smartokInGameplay — some games
+            // never flip that flag on their results screen.
+            var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn, a');
+            for (var i = 0; i < buttons.length; i++) {
+                var el = buttons[i];
+                if (isGenuinelyVisible(el) && isClickable(el) && GAMEOVER_BTN_RE.test(buttonSig(el))) {
                     submitResult();
                     return;
+                }
+            }
+            // Legacy restart-button signal — only when the gameplay bridge
+            // explicitly reports we're back on a menu/results screen, so
+            // mid-round "Restart Level" buttons can't end the duel early.
+            if (window.__smartokInGameplay === false) {
+                for (var j = 0; j < buttons.length; j++) {
+                    var el2 = buttons[j];
+                    if (isGenuinelyVisible(el2) && isRestartButton(el2)) {
+                        submitResult();
+                        return;
+                    }
                 }
             }
         }
@@ -411,9 +453,10 @@
     setInterval(function () {
         // Poll fallback: covers canvas-only games where DOM score nodes
         // never change (games should call __duelReport('score', ...) then).
-        // After the result is sent we switch to aggressive lockdown so
-        // late-appearing "Main Menu" buttons are neutralized too.
-        lockRestartButtons(resultSent);
+        // Buttons are NEVER locked before the result is emitted; afterwards
+        // we keep aggressive lockdown so late-appearing "Main Menu" buttons
+        // are neutralized too.
+        if (resultSent) lockRestartButtons(true);
         check();
     }, 250);
 
