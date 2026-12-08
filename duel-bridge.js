@@ -33,8 +33,9 @@
 
     var matchUuid = params.get('matchUuid') || '';
     var seedParam = params.get('seed') || 'smartok-duel';
-    // Optional server-driven duration: ?durationMs=90000 (default 120s).
-    var durationLimitMs = Math.max(15000, parseInt(params.get('durationMs'), 10) || 120000);
+    // Optional server-driven duration: ?durationMs=90000 (default 60s — the
+    // standard ranked duel window).
+    var durationLimitMs = Math.max(15000, parseInt(params.get('durationMs'), 10) || 60000);
 
     // ── 1. Deterministic seeded RNG ──────────────────────────────────────────
     // cyrb53-style string hash → mulberry32 PRNG. Both players receive the
@@ -206,6 +207,16 @@
         '.game-over-screen', '.results-screen', '#endScreen', '#end-screen'
     ];
     var RESTART_TEXT_RE = /(play again|play\s*again|try again|restart|rematch|again\??|jugar de nuevo|otra vez|recommencer|rejouer|jouer encore|nochmal|erneut|jogar novamente|jogar de novo|rigioca|gioca ancora|もう一度|つづける|再来|再玩一次|再来一次|العب مرة أخرى|إعادة|फिर से खेलें|दोबारा खेलें)/i;
+    // Buttons that only appear on game-over/results screens — used as a
+    // game-over TRIGGER regardless of the gameplay-bridge flag.
+    var GAMEOVER_BTN_RE = /(play\s*again|try\s*again|main\s*menu|jugar\s*de\s*nuevo)/i;
+    // Extra "back to menu" phrasing for the post-result lockdown only.
+    var MENU_TEXT_RE = /(main\s*menu|back\s*to\s*(the\s*)?(menu|start|home)|men[uú]\s*(principal|de\s*inicio)|hauptmen[uü]|menu\s*principal|メニュー|主菜单|主目錄|القائمة\s*الرئيسية|मुख्य\s*मेनू)/i;
+    // Headings/banners/modals whose visible text signals game over.
+    var GAMEOVER_TEXT_RE = /(game\s*over|time'?s?\s*up|final\s*score|you\s*(win|lose|won|lost)|fin\s*del\s*juego|juego\s*terminado)/i;
+    var GAMEOVER_TEXT_SCAN_MS = 400;
+    var lastTextScan = 0;
+    var gameOverTextHit = false;
 
     function anyShown(selectors) {
         for (var i = 0; i < selectors.length; i++) {
@@ -219,31 +230,69 @@
         return false;
     }
 
-    function isRestartButton(el) {
-        if (!el || el.tagName !== 'BUTTON' && el.getAttribute('role') !== 'button') return false;
-        var sig = [
+    function buttonSig(el) {
+        return [
             el.id || '', typeof el.className === 'string' ? el.className : '',
             el.getAttribute('onclick') || '', el.getAttribute('data-i18n') || '',
             (el.textContent || '').trim().slice(0, 80)
         ].join(' ');
-        return RESTART_TEXT_RE.test(sig);
     }
 
-    // Neutralize restart controls while a duel result is pending — prevents
-    // the player from overwriting the submitted run behind the portal's
-    // victory/defeat modal.
+    function isRestartButton(el) {
+        if (!el || el.tagName !== 'BUTTON' && el.getAttribute('role') !== 'button') return false;
+        return RESTART_TEXT_RE.test(buttonSig(el));
+    }
+
+    function isClickable(el) {
+        return el && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ||
+            el.tagName === 'A' || /btn|button/i.test(typeof el.className === 'string' ? el.className : ''));
+    }
+
+    // Scans likely game-over text containers (headings, banners, modals,
+    // result/final-score blocks). Throttled — textContent walks are costly.
+    function scanGameOverText() {
+        var now = Date.now();
+        if (now - lastTextScan < GAMEOVER_TEXT_SCAN_MS) return gameOverTextHit;
+        lastTextScan = now;
+        gameOverTextHit = false;
+        var nodes;
+        try {
+            nodes = document.querySelectorAll(
+                'h1,h2,h3,h4,h5,h6,[role="heading"],' +
+                '[class*="gameover" i],[class*="game-over" i],[id*="gameover" i],[id*="game-over" i],' +
+                '[class*="gameover-screen" i],[class*="result" i],[class*="final" i],' +
+                '[class*="end-screen" i],[class*="endscreen" i],[class*="modal" i],' +
+                '[class*="overlay" i],[class*="banner" i],[class*="popup" i]');
+        } catch (e) { return false; }
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (!isShown(el)) continue;
+            var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!t || t.length > 160) continue;
+            if (GAMEOVER_TEXT_RE.test(t)) { gameOverTextHit = true; return true; }
+        }
+        return false;
+    }
+
+    // Neutralize restart/menu controls — aggressive mode (post-result) also
+    // catches "Main Menu"/"Back to Menu" buttons that only exist on the
+    // game-over screen.
     var neutralized = [];
-    function lockRestartButtons() {
-        var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn');
+    function lockRestartButtons(aggressive) {
+        var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn, a');
         for (var i = 0; i < buttons.length; i++) {
             var el = buttons[i];
-            if (!isShown(el) || !isRestartButton(el)) continue;
+            if (!isShown(el) || !isClickable(el)) continue;
+            var sig = buttonSig(el);
+            var match = RESTART_TEXT_RE.test(sig) ||
+                (aggressive && (GAMEOVER_BTN_RE.test(sig) || MENU_TEXT_RE.test(sig)));
+            if (!match) continue;
             if (el.__duelLocked) continue;
             el.__duelLocked = true;
             neutralized.push(el);
             try {
                 el.disabled = true;
-                el.style.opacity = '0.45';
+                el.style.opacity = '0.4';
                 el.style.pointerEvents = 'none';
                 el.style.cursor = 'default';
                 if (!el.getAttribute('title')) el.setAttribute('title', 'Duel run submitted — waiting for opponent');
@@ -253,17 +302,23 @@
     }
 
     // ── 7. Result submission (exactly once per matchUuid) ─────────────────────
+    // Peak score seen during the run — if the game resets its score node to
+    // 0 the instant the game-over screen appears, we still submit the real
+    // final score instead of 0.
+    var peakScore = 0;
+
     function submitResult() {
         if (resultSent) return;
         resultSent = true;
-        lockRestartButtons();
+        lockRestartButtons(true); // aggressive: also kill "Main Menu" etc.
         var snap = currentSnapshot();
+        var finalScore = snap.score > 0 ? snap.score : (peakScore || snap.score);
         // Final timeline sample so the ghost recording ends on the last score.
-        pushTimeline(snap.score);
+        pushTimeline(finalScore);
         postDuel({
             type: 'DUEL_RESULT',
             matchUuid: matchUuid,
-            score: Math.round(snap.score),
+            score: Math.round(finalScore),
             durationMs: elapsed(),
             timeline: timeline.slice()
         });
@@ -281,6 +336,7 @@
 
         if (scoreChanged) {
             lastScore = snap.score;
+            if (snap.score > peakScore) peakScore = snap.score;
             pushTimeline(snap.score);
             emitProgress(false);
         }
@@ -294,20 +350,30 @@
             pushTimeline(snap.score);
         }
 
-        // Game-over screen visible → submit.
-        if (anyShown(GAMEOVER_SELECTORS)) {
+        // (a) Known game-over screens + visible game-over TEXT ("Game Over",
+        // "Final Score", "Time's Up", "You Win/Lose", ES variants…).
+        if (anyShown(GAMEOVER_SELECTORS) || scanGameOverText()) {
             submitResult();
             return;
         }
-        // A visible restart button counts as game-over ONLY when the shared
-        // gameplay bridge explicitly reports we're back on a menu/results
-        // screen — otherwise mid-round "Restart Level" buttons would
-        // prematurely end the duel.
+        // (b) A visible "Play Again" / "Try Again" / "Main Menu" button is a
+        // game-over signal REGARDLESS of __smartokInGameplay — some games
+        // never flip that flag on their results screen.
+        var buttons = document.querySelectorAll('button, [role="button"], a.btn, .btn, a');
+        for (var i = 0; i < buttons.length; i++) {
+            var el = buttons[i];
+            if (isShown(el) && isClickable(el) && GAMEOVER_BTN_RE.test(buttonSig(el))) {
+                submitResult();
+                return;
+            }
+        }
+        // (c) Legacy restart-button signal — only when the gameplay bridge
+        // explicitly reports we're back on a menu/results screen, so
+        // mid-round "Restart Level" buttons can't end the duel early.
         if (window.__smartokInGameplay === false) {
-            var buttons = document.querySelectorAll('button, [role="button"]');
-            for (var i = 0; i < buttons.length; i++) {
-                var el = buttons[i];
-                if (isShown(el) && isRestartButton(el)) {
+            for (var j = 0; j < buttons.length; j++) {
+                var el2 = buttons[j];
+                if (isShown(el2) && isRestartButton(el2)) {
                     submitResult();
                     return;
                 }
@@ -345,9 +411,27 @@
     setInterval(function () {
         // Poll fallback: covers canvas-only games where DOM score nodes
         // never change (games should call __duelReport('score', ...) then).
-        lockRestartButtons();
+        // After the result is sent we switch to aggressive lockdown so
+        // late-appearing "Main Menu" buttons are neutralized too.
+        lockRestartButtons(resultSent);
         check();
     }, 250);
+
+    // (d) Games that broadcast GAME_OVER / ROUND_END via postMessage or a
+    // CustomEvent still finish the duel even with zero detectable DOM.
+    try {
+        window.addEventListener('message', function (ev) {
+            var d = ev && ev.data;
+            if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+            if (d && typeof d === 'object' &&
+                /^(GAME_OVER|ROUND_END|GAMEOVER|GAME_COMPLETE)$/i.test(String(d.type || ''))) {
+                submitResult();
+            }
+        });
+        ['gameover', 'game_over', 'round_end', 'duel_finish'].forEach(function (name) {
+            window.addEventListener(name, function () { submitResult(); });
+        });
+    } catch (e) { /* listener unavailable — DOM detection still covers us */ }
 
     // ── 9. Public hooks for individual games ─────────────────────────────────
     window.__duelReport = function (type, payload) {
@@ -355,6 +439,7 @@
         if (type === 'score' || type === 'progress') {
             if (typeof payload.score === 'number') {
                 lastScore = payload.score;
+                if (payload.score > peakScore) peakScore = payload.score;
                 pushTimeline(payload.score);
             }
             if (typeof payload.level === 'number') lastLevel = payload.level;
