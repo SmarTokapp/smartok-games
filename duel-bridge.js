@@ -188,8 +188,11 @@
     }
 
     // ── 4. Match clock + timeline ────────────────────────────────────────────
-    var startTime = Date.now();
-    var elapsed = function () { return Date.now() - startTime; };
+    // The clock stays at 0 until the portal forwards the server's duel_start
+    // as DUEL_GO — no timer, duration cap, or gameplay check can fire early.
+    var startTime = null;
+    var goReceived = false;
+    var elapsed = function () { return goReceived && startTime ? Date.now() - startTime : 0; };
     var timeline = [];
     var MAX_TIMELINE = 300;
 
@@ -202,16 +205,21 @@
     var lastScore = null;
     var lastLevel = null;
     var lastProgressAt = 0;
+    var lastEmittedScore = 0;
     var resultSent = false;
 
     function emitProgress(force) {
         var now = Date.now();
         if (!force && now - lastProgressAt < 250) return; // ≤4 updates/sec
         lastProgressAt = now;
+        var scoreNow = lastScore == null ? 0 : Math.round(lastScore);
+        var delta = scoreNow - lastEmittedScore;
+        lastEmittedScore = scoreNow;
         postDuel({
             type: 'DUEL_PROGRESS',
             matchUuid: matchUuid,
-            score: lastScore == null ? 0 : Math.round(lastScore),
+            score: scoreNow,
+            delta: delta,
             level: lastLevel == null ? 0 : Math.round(lastLevel),
             elapsedMs: elapsed()
         });
@@ -324,6 +332,30 @@
         });
     }
 
+    // ── 7b. Play-again signal ────────────────────────────────────────────────
+    // Once the result is submitted the match is dead — if the player hits a
+    // restart control or the game resets its score to 0, tell the portal to
+    // tear down and start a FRESH matchmaking search (new opponent/seed).
+    var playAgainSent = false;
+    function emitPlayAgain() {
+        if (playAgainSent) return;
+        playAgainSent = true;
+        postDuel({ type: 'DUEL_PLAY_AGAIN', matchUuid: matchUuid });
+    }
+    try {
+        document.addEventListener('click', function (ev) {
+            if (!resultSent || playAgainSent) return;
+            var t = ev.target;
+            var el = t && t.closest ? t.closest('button, [role="button"], a') : null;
+            if (!el) return;
+            var sig = buttonSig(el);
+            if (/play\s*again|try\s*again|restart|jugar\s*de\s*nuevo/i.test(sig) ||
+                RESTART_TEXT_RE.test(sig)) {
+                emitPlayAgain();
+            }
+        }, true);
+    } catch (e) { /* click listener unavailable — score-reset fallback covers us */ }
+
     // ── 8. Main observation loop ─────────────────────────────────────────────
     // Game-over detection is gated on proof that gameplay actually started —
     // games ship hidden/inactive result DOM (e.g. flora-lab) that would
@@ -435,6 +467,12 @@
     } catch (e) { /* observer unavailable — poll still covers us */ }
 
     setInterval(function () {
+        // Post-result play-again detection: a score reset to 0 after Game
+        // Over means the game restarted itself — emit DUEL_PLAY_AGAIN.
+        if (resultSent && !playAgainSent && peakScore > 0) {
+            var snapNow = currentSnapshot();
+            if (snapNow.score === 0 && elapsed() > 500) emitPlayAgain();
+        }
         // Poll fallback: covers canvas-only games where DOM score nodes
         // never change (games should call __duelReport('score', ...) then).
         // Buttons are never locked — game UI stays fully interactive.
@@ -447,15 +485,70 @@
         window.addEventListener('message', function (ev) {
             var d = ev && ev.data;
             if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
-            if (d && typeof d === 'object' &&
-                /^(GAME_OVER|ROUND_END|GAMEOVER|GAME_COMPLETE)$/i.test(String(d.type || ''))) {
-                submitResult();
+            if (d && typeof d === 'object') {
+                // Parent → iframe: DUEL_GO releases the Get Ready gate.
+                if (String(d.type || '').toUpperCase() === 'DUEL_GO' &&
+                    (!d.matchUuid || d.matchUuid === matchUuid)) {
+                    releaseReady();
+                    return;
+                }
+                if (/^(GAME_OVER|ROUND_END|GAMEOVER|GAME_COMPLETE)$/i.test(String(d.type || ''))) {
+                    submitResult();
+                }
             }
         });
         ['gameover', 'game_over', 'round_end', 'duel_finish'].forEach(function (name) {
             window.addEventListener(name, function () { submitResult(); });
         });
     } catch (e) { /* listener unavailable — DOM detection still covers us */ }
+
+    // ── 8b. Get Ready gate — input frozen until DUEL_GO ─────────────────────
+    // A clean overlay blocks every click/keystroke from load until the
+    // portal forwards the server's duel_start as { type:'DUEL_GO' }.
+    var readyOverlay = null;
+    var keyBlock = null;
+    var goFailsafe = null;
+
+    function releaseReady() {
+        if (goReceived) return;
+        goReceived = true;
+        startTime = Date.now();
+        try { if (readyOverlay) readyOverlay.remove(); } catch (e) { /* ignore */ }
+        readyOverlay = null;
+        if (keyBlock) { document.removeEventListener('keydown', keyBlock, true); keyBlock = null; }
+        if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
+    }
+    function handleIncoming(raw) {
+        var d = raw;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+        if (d && typeof d === 'object' &&
+            String(d.type || '').toUpperCase() === 'DUEL_GO' &&
+            (!d.matchUuid || d.matchUuid === matchUuid)) {
+            releaseReady();
+        }
+    }
+    function showReadyOverlay() {
+        try {
+            readyOverlay = document.createElement('div');
+            readyOverlay.id = 'duel-ready-overlay';
+            readyOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;' +
+                'background:radial-gradient(circle at 50% 35%,rgba(0,240,255,0.10),rgba(5,8,16,0.97) 72%);' +
+                'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+                'color:#eaf6ff;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;';
+            readyOverlay.innerHTML =
+                '<div style="font-size:52px;line-height:1">⚔️</div>' +
+                '<div style="font-size:22px;font-weight:800;letter-spacing:1px;margin-top:12px">Get Ready…</div>' +
+                '<div style="font-size:13px;opacity:0.65;margin-top:6px">Match starting — controls unlock momentarily</div>';
+            (document.body || document.documentElement).appendChild(readyOverlay);
+            keyBlock = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+            document.addEventListener('keydown', keyBlock, true);
+            // Failsafe: never soft-lock the game if DUEL_GO is lost in transit.
+            goFailsafe = setTimeout(releaseReady, 20000);
+        } catch (e) { /* overlay unavailable — game proceeds ungated */ }
+    }
+    try {
+        if (duelChannel) duelChannel.onmessage = function (ev) { handleIncoming(ev.data); };
+    } catch (e) { /* BroadcastChannel unavailable */ }
 
     // ── 9. Public hooks for individual games ─────────────────────────────────
     window.__duelReport = function (type, payload) {
@@ -475,6 +568,7 @@
 
     // ── 10. Init ─────────────────────────────────────────────────────────────
     function init() {
+        showReadyOverlay(); // freeze input until the server's duel_start → DUEL_GO
         postDuel({ type: 'DUEL_READY', matchUuid: matchUuid, seed: String(seedParam) });
         check();
         emitProgress(true);
