@@ -3,6 +3,32 @@
 const SUPPORTED_LANGUAGES = ['en', 'es', 'zh', 'fr', 'de', 'pt', 'it', 'ja', 'ar', 'hi'];
 const DEFAULT_LANGUAGE = 'en';
 
+// localStorage keys the host apps (SmarTokPlayEduGames / Web) and the
+// GAMEPLAY_I18N resolver use to cache the active language.
+const LANGUAGE_STORAGE_KEYS = ['smartok_lang', 'smartokLang', 'lang'];
+
+function normalizeLang(value) {
+    return String(value || '').toLowerCase().split('-')[0];
+}
+
+function readStoredLanguage() {
+    try {
+        for (const key of LANGUAGE_STORAGE_KEYS) {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const norm = normalizeLang(raw);
+            if (SUPPORTED_LANGUAGES.includes(norm)) return norm;
+        }
+    } catch (e) { /* storage unavailable — ignore */ }
+    return null;
+}
+
+function persistLanguage(lang) {
+    try {
+        for (const key of LANGUAGE_STORAGE_KEYS) localStorage.setItem(key, lang);
+    } catch (e) { /* storage unavailable — ignore */ }
+}
+
 class I18nLoader {
     constructor() {
         this.currentLang = this.detectLanguage();
@@ -11,23 +37,34 @@ class I18nLoader {
 
     detectLanguage() {
         try {
-            // 1. Primary Check: URL Parameter (e.g., ?lang=ar)
+            // 1. Primary Check: URL Parameter (e.g., ?lang=ar). Always wins
+            //    over any cached localStorage value and overwrites it, so a
+            //    language switch in the portal apps takes effect immediately.
             const urlParams = new URLSearchParams(window.location.search);
-            const urlLang = urlParams.get('lang');
-            
+            const urlLang = normalizeLang(urlParams.get('lang'));
+
             if (urlLang && SUPPORTED_LANGUAGES.includes(urlLang)) {
                 console.log(`[i18n] Language detected from URL parameter: ${urlLang}`);
+                persistLanguage(urlLang);
                 return urlLang;
             }
 
-            // 2. Secondary Check: Native device/browser language
-            const deviceLang = (navigator.language || navigator.userLanguage).split('-')[0];
+            // 2. Secondary Check: cached preference from a previous ?lang=
+            //    load or the host app's language selector.
+            const storedLang = readStoredLanguage();
+            if (storedLang) {
+                console.log(`[i18n] Language detected from localStorage: ${storedLang}`);
+                return storedLang;
+            }
+
+            // 3. Tertiary Check: Native device/browser language
+            const deviceLang = normalizeLang(navigator.language || navigator.userLanguage);
             if (SUPPORTED_LANGUAGES.includes(deviceLang)) {
                 console.log(`[i18n] Language detected from device natively: ${deviceLang}`);
                 return deviceLang;
             }
 
-            // 3. Absolute Fallback: Default language
+            // 4. Absolute Fallback: Default language
             console.warn(`[i18n] Unsupported or missing language trigger. Enforcing default fallback: ${DEFAULT_LANGUAGE}`);
             return DEFAULT_LANGUAGE;
 
@@ -284,6 +321,9 @@ if (!window.__SMARTOK_GAMEPLAY_BRIDGE__) {
     function setGameplayState(state) {
         if (state === null || state === lastGameplayState) return;
         lastGameplayState = state;
+        // Expose the flag so duel-bridge.js can distinguish a game-over
+        // screen (inGameplay:false) from mid-round restart buttons.
+        try { window.__smartokInGameplay = state; } catch (e) { /* ignore */ }
         postGameplayState(state);
     }
 
@@ -353,3 +393,45 @@ if (!window.__SMARTOK_GAMEPLAY_BRIDGE__) {
     }
 
 }
+
+// ── Duel bridge loader (1v1 Competitive Duel — Phase 2) ─────────────────────
+// When the portal launches a game in duel mode (?mode=duel&seed=…&matchUuid=…),
+// duel-bridge.js MUST execute before the game's own scripts so its seeded
+// Math.random override is in place before boards/questions are generated.
+// A dynamically-inserted <script> would race the parser-inserted game scripts,
+// so we use a synchronous same-origin XHR + indirect eval — the file is tiny
+// (~16KB) and this runs once per duel launch. When ?mode=duel is absent this
+// block returns immediately: zero fetches, zero behavior change in Solo mode.
+(function loadDuelBridge() {
+    try {
+        var duelParams = new URLSearchParams(window.location.search);
+        if (duelParams.get('mode') !== 'duel') return;
+
+        // Resolve duel-bridge.js relative to THIS script's own URL, so it
+        // works from games.smartok.app/<slug>/index.html (../i18n-loader.js)
+        // and from any local/preview path.
+        var selfSrc = null;
+        if (document.currentScript && document.currentScript.src) {
+            selfSrc = document.currentScript.src;
+        }
+        if (!selfSrc) {
+            var tags = document.getElementsByTagName('script');
+            for (var i = tags.length - 1; i >= 0; i--) {
+                if (/i18n-loader\.js/.test(tags[i].src || '')) { selfSrc = tags[i].src; break; }
+            }
+        }
+        if (!selfSrc) return;
+        var bridgeUrl = new URL('duel-bridge.js', selfSrc).href;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', bridgeUrl, false); // synchronous: ordering is mandatory
+        xhr.send(null);
+        if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+            (0, eval)(xhr.responseText); // indirect eval → global scope
+        } else {
+            console.warn('[duel-bridge] fetch failed:', xhr.status, bridgeUrl);
+        }
+    } catch (e) {
+        console.warn('[duel-bridge] load error:', e);
+    }
+})();
