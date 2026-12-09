@@ -840,7 +840,7 @@ function __gameplayI18nMerge(dst, src) {
     }
 
     // Lose a life
-    function loseLife() {
+    function loseLife() { if(lives <= 0) return;
       lives--;
       updateHearts();
       
