@@ -207,6 +207,7 @@
     var lastProgressAt = 0;
     var lastEmittedScore = 0;
     var resultSent = false;
+    var subMode = null; // "mini-game › difficulty" picked by the mode-lock
 
     function emitProgress(force) {
         var now = Date.now();
@@ -221,7 +222,8 @@
             score: scoreNow,
             delta: delta,
             level: lastLevel == null ? 0 : Math.round(lastLevel),
-            elapsedMs: elapsed()
+            elapsedMs: elapsed(),
+            subMode: subMode
         });
     }
 
@@ -328,7 +330,8 @@
             matchUuid: matchUuid,
             score: Math.round(finalScore),
             durationMs: elapsed(),
-            timeline: timeline.slice()
+            timeline: timeline.slice(),
+            subMode: subMode
         });
     }
 
@@ -517,6 +520,7 @@
         readyOverlay = null;
         if (keyBlock) { document.removeEventListener('keydown', keyBlock, true); keyBlock = null; }
         if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
+        startModeLock(); // identical sub-game/difficulty on both clients
     }
     function handleIncoming(raw) {
         var d = raw;
@@ -549,6 +553,87 @@
     try {
         if (duelChannel) duelChannel.onmessage = function (ev) { handleIncoming(ev.data); };
     } catch (e) { /* BroadcastChannel unavailable */ }
+
+    // ── 8c. Mode-lock — identical sub-game/difficulty on both clients ────────
+    // Some games open a start hub (mini-game grid, category or difficulty
+    // picker) before gameplay. Two duelists could pick different modes, so
+    // once DUEL_GO releases the gate we deterministically auto-click the same
+    // option index on both clients — the seeded mulberry32 RNG guarantees the
+    // same pick sequence, including two-step menus (game → difficulty).
+    var modeLockTimer = null;
+    var modePicks = [];
+    var pickedEls = [];
+
+    // Generic chrome controls that are NEVER a mode/difficulty choice.
+    var GENERIC_MENU_RE = /^(play|start|how to play|instructions?|how to|sound|music|audio|back|menu|settings?|options?|quit|exit|pause|resume|again|yes|no|ok|close|done|next|skip|hint|credits?|\?+|❓|🔊|🔇|🔈|▶️?|⏸️?|⏹️?|←|→|↑|↓)$/i;
+
+    function isGenericMenuLabel(sig) {
+        return GENERIC_MENU_RE.test(String(sig || '').replace(/\s+/g, ' ').trim());
+    }
+
+    function collectModeButtons() {
+        var nodes;
+        try {
+            nodes = document.querySelectorAll(
+                '.mode-select button, .mode-select [role="button"], ' +
+                '.mode-grid button, .menu-grid button, .menu button, ' +
+                '.difficulty-select button, .difficulty button, .level-select button, ' +
+                '[data-mode], [data-game], [data-difficulty], [data-level], ' +
+                '[class*="mode-select" i] button, [class*="difficulty" i] button, ' +
+                '[class*="level-select" i] button, [class*="game-select" i] button, ' +
+                '[class*="menu-grid" i] button');
+        } catch (e) { return []; }
+        var out = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (pickedEls.indexOf(el) !== -1) continue;      // already picked
+            if (el.disabled) continue;
+            if (!isGenuinelyVisible(el) || !isClickable(el)) continue;
+            var sig = buttonSig(el);
+            if (isGenericMenuLabel(sig)) continue;            // Play/Start/Back…
+            out.push(el);
+        }
+        return out;
+    }
+
+    function clickEl(el) {
+        try {
+            if (window.PointerEvent) {
+                el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
+                el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
+            }
+            el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+            if (typeof el.click === 'function') el.click();
+        } catch (e) { try { el.click(); } catch (e2) { /* ignore */ } }
+    }
+
+    function modeLockTick() {
+        if (resultSent || gameplayBegan()) { stopModeLock(); return; }
+        var btns = collectModeButtons();
+        if (!btns.length) return; // no start-hub menu visible right now
+        // Deterministic pick: same seed → same duelRandom sequence → same
+        // index on every client, for every menu step in order.
+        var idx = Math.floor(duelRandom() * btns.length);
+        var el = btns[Math.min(idx, btns.length - 1)];
+        var label = String(buttonSig(el) || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        pickedEls.push(el);
+        modePicks.push(label || ('option ' + (modePicks.length + 1)));
+        subMode = modePicks.join(' › ').slice(0, 80);
+        clickEl(el);
+        emitProgress(true); // broadcast the chosen subMode immediately
+    }
+
+    function startModeLock() {
+        if (modeLockTimer) return;
+        var deadline = Date.now() + 8000; // covers two-step menus in first ~1.5s each
+        modeLockTimer = setInterval(function () {
+            if (resultSent || gameplayBegan() || Date.now() > deadline) { stopModeLock(); return; }
+            modeLockTick();
+        }, 150);
+    }
+    function stopModeLock() {
+        if (modeLockTimer) { clearInterval(modeLockTimer); modeLockTimer = null; }
+    }
 
     // ── 9. Public hooks for individual games ─────────────────────────────────
     window.__duelReport = function (type, payload) {
