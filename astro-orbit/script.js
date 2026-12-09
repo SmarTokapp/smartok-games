@@ -4,9 +4,9 @@ window.GAMEPLAY_I18N_MESSAGES = {"en":["Astro Orbit","Level Complete","Next Orbi
 window.__GAMEPLAY_I18N_LANG = (function () {
     var L = ['en','es','zh','fr','de','pt','it','ja','ar','hi'];
     function ok(l) { return l && L.indexOf(l) !== -1; }
-    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
-    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
     try { var q = new URLSearchParams(window.location.search).get('lang'); if (q) { var ql = q.toLowerCase().split('-')[0]; if (ok(ql)) return ql; } } catch (e) {}
+    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
+    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
     try { var n = (navigator.language || navigator.userLanguage || '').toLowerCase().split('-')[0]; if (ok(n)) return n; } catch (e) {}
     try { var s = localStorage.getItem('smartok_lang') || localStorage.getItem('smartokLang') || localStorage.getItem('lang'); if (s && ok(s)) return s; } catch (e) {}
     return 'en';
@@ -63,9 +63,9 @@ const sfxWin = () => { tone(523,0.1); tone(659,0.1,'sine',0.15,0.1); tone(784,0.
 function startBgm(){ if(bgmStarted) return; bgmStarted = true; bgm = new Audio('bgm.mp3'); bgm.loop = true; bgm.volume = 0.3; if(!isMuted) bgm.play().catch(()=>{}); }
 function toggleMute(){ isMuted = !isMuted; localStorage.setItem(MUTE_KEY, String(isMuted)); document.querySelectorAll('.audio-btn').forEach(b=>b.textContent = isMuted ? '\u{1F507}' : '\u{1F50A}'); if(bgm){ if(isMuted) bgm.pause(); else bgm.play().catch(()=>{}); } }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
-function renderHud(){ $('scoreVal').textContent = score; $('livesVal').textContent = '\u2665'.repeat(lives) + '\u2661'.repeat(Math.max(0,3-lives)); }
+function renderHud(){ $('scoreVal').textContent = score; $('livesVal').textContent = '\u2665'.repeat(Math.max(0, lives)) + '\u2661'.repeat(Math.max(0,3-lives)); }
 function addScore(n){ score += n; if(score > hi){ hi = score; newRec = true; localStorage.setItem(HI_KEY, String(hi)); } renderHud(); }
-function loseLife(){ lives--; renderHud(); sfxBad(); if(lives <= 0) setTimeout(endGame, 600); }
+function loseLife(){ if(lives <= 0) return; lives--; renderHud(); sfxBad(); if(lives <= 0) setTimeout(endGame, 600); }
 function endGame(){ playing = false; $('finalScore').textContent = score; $('bestScore').textContent = hi; $('newBest').style.display = newRec ? 'block' : 'none'; sfxOver(); show('overScreen'); }
 function goMenu(){ playing = false; if(bgm) bgm.pause(); bgmStarted = false; $('hiStart').textContent = hi; show('startScreen'); }
 

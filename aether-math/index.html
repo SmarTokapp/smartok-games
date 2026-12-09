@@ -731,7 +731,7 @@
       }
     }
 
-    function loseLife() {
+    function loseLife() { if(lives <= 0) return;
       lives--;
       updateHearts();
       
