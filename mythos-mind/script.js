@@ -326,7 +326,7 @@ function saveHighScore(score, category = null) {
 // Update Lives Display
 function updateLives() {
   const livesEl = document.getElementById('lives');
-  livesEl.textContent = '❤️'.repeat(gameState.lives);
+  livesEl.textContent = '❤️'.repeat(Math.max(0, gameState.lives));
 }
 
 // Update Score Display
@@ -376,7 +376,7 @@ function startTimer() {
 // Handle Timeout
 function handleTimeout() {
   playWrongSound();
-  gameState.lives--;
+  gameState.lives = Math.max(0, gameState.lives - 1);
   gameState.streak = 0;
   updateLives();
   updateStreak();
@@ -450,7 +450,7 @@ function handleAnswer(selectedIndex, btn) {
   } else {
     playWrongSound();
     btn.classList.add('wrong');
-    gameState.lives--;
+    gameState.lives = Math.max(0, gameState.lives - 1);
     gameState.streak = 0;
     updateLives();
     updateStreak();
