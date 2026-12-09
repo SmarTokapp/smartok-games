@@ -408,7 +408,7 @@ function handleTileTap(idx, tile) {
         // Wrong pair
         firstNum.selected = false;
         gameState.selectedTile = null;
-        gameState.lives--;
+        gameState.lives = Math.max(0, gameState.lives - 1);
         playSound('wrong');
         showFeedback('❌', t('wrong'));
         renderGrid(getLevelConfig(gameState.level).cols);

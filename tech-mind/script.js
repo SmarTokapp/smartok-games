@@ -3,9 +3,9 @@ window.GAMEPLAY_I18N_MESSAGES = {"en":["Tech Mind","Computer Science","Artificia
 window.__GAMEPLAY_I18N_LANG = (function () {
     var L = ['en','es','zh','fr','de','pt','it','ja','ar','hi'];
     function ok(l) { return l && L.indexOf(l) !== -1; }
-    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
-    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
     try { var q = new URLSearchParams(window.location.search).get('lang'); if (q) { var ql = q.toLowerCase().split('-')[0]; if (ok(ql)) return ql; } } catch (e) {}
+    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
+    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
     try { var n = (navigator.language || navigator.userLanguage || '').toLowerCase().split('-')[0]; if (ok(n)) return n; } catch (e) {}
     try { var s = localStorage.getItem('smartok_lang') || localStorage.getItem('smartokLang') || localStorage.getItem('lang'); if (s && ok(s)) return s; } catch (e) {}
     return 'en';
@@ -356,7 +356,7 @@ function saveHighScore(score, category = null) {
 // Update Lives Display
 function updateLives() {
   const livesEl = document.getElementById('lives');
-  livesEl.textContent = '❤️'.repeat(gameState.lives);
+  livesEl.textContent = '❤️'.repeat(Math.max(0, gameState.lives));
 }
 
 // Update Score Display
@@ -409,7 +409,7 @@ function startTimer() {
 // Handle Timeout
 function handleTimeout() {
   playWrongSound();
-  gameState.lives--;
+  gameState.lives = Math.max(0, gameState.lives - 1);
   gameState.streak = 0;
   updateLives();
   updateStreak();
@@ -484,7 +484,7 @@ function handleAnswer(selectedIndex, btn) {
   } else {
     playWrongSound();
     btn.classList.add('wrong');
-    gameState.lives--;
+    gameState.lives = Math.max(0, gameState.lives - 1);
     gameState.streak = 0;
     updateLives();
     updateStreak();

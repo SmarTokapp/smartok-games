@@ -4,9 +4,9 @@ window.GAMEPLAY_I18N_MESSAGES = {"en":[],"es":[],"zh":[],"fr":[],"de":[],"pt":[]
 window.__GAMEPLAY_I18N_LANG = (function () {
     var L = ['en','es','zh','fr','de','pt','it','ja','ar','hi'];
     function ok(l) { return l && L.indexOf(l) !== -1; }
-    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
-    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
     try { var q = new URLSearchParams(window.location.search).get('lang'); if (q) { var ql = q.toLowerCase().split('-')[0]; if (ok(ql)) return ql; } } catch (e) {}
+    try { if (ok(window.SMARTOK_LANG)) return window.SMARTOK_LANG; } catch (e) {}
+    try { if (window.GamesI18n && typeof GamesI18n.lang === 'function') { var a = GamesI18n.lang(); if (ok(a)) return a; } } catch (e) {}
     try { var n = (navigator.language || navigator.userLanguage || '').toLowerCase().split('-')[0]; if (ok(n)) return n; } catch (e) {}
     try { var s = localStorage.getItem('smartok_lang') || localStorage.getItem('smartokLang') || localStorage.getItem('lang'); if (s && ok(s)) return s; } catch (e) {}
     return 'en';
@@ -429,7 +429,7 @@ function handleOrbTap(idx, btn) {
         // Wrong
         orb.tapped = true;
         orb.correct = false;
-        gameState.lives--;
+        gameState.lives = Math.max(0, gameState.lives - 1);
         playSound('wrong');
         renderOrbs();
         renderLives();
