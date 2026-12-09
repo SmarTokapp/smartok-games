@@ -488,7 +488,7 @@
             if (d && typeof d === 'object') {
                 // Parent → iframe: DUEL_GO releases the Get Ready gate.
                 if (String(d.type || '').toUpperCase() === 'DUEL_GO' &&
-                    (!d.matchUuid || d.matchUuid === matchUuid)) {
+                    (!d.matchUuid || !matchUuid || String(d.matchUuid) === String(matchUuid))) {
                     releaseReady();
                     return;
                 }
@@ -508,6 +508,7 @@
     var readyOverlay = null;
     var keyBlock = null;
     var goFailsafe = null;
+    var readyBeat = null;
 
     function releaseReady() {
         if (goReceived) return;
@@ -517,13 +518,14 @@
         readyOverlay = null;
         if (keyBlock) { document.removeEventListener('keydown', keyBlock, true); keyBlock = null; }
         if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
+        if (readyBeat) { clearInterval(readyBeat); readyBeat = null; }
     }
     function handleIncoming(raw) {
         var d = raw;
         if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
         if (d && typeof d === 'object' &&
             String(d.type || '').toUpperCase() === 'DUEL_GO' &&
-            (!d.matchUuid || d.matchUuid === matchUuid)) {
+            (!d.matchUuid || !matchUuid || String(d.matchUuid) === String(matchUuid))) {
             releaseReady();
         }
     }
@@ -543,7 +545,7 @@
             keyBlock = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
             document.addEventListener('keydown', keyBlock, true);
             // Failsafe: never soft-lock the game if DUEL_GO is lost in transit.
-            goFailsafe = setTimeout(releaseReady, 20000);
+            goFailsafe = setTimeout(releaseReady, 4500);
         } catch (e) { /* overlay unavailable — game proceeds ungated */ }
     }
     try {
@@ -569,7 +571,15 @@
     // ── 10. Init ─────────────────────────────────────────────────────────────
     function init() {
         showReadyOverlay(); // freeze input until the server's duel_start → DUEL_GO
+        // Beat DUEL_READY every 250ms until DUEL_GO lands — the portal may
+        // still be finishing its VS card / socket handshake when the server
+        // already broadcast duel_start, so a single load-time emit can be
+        // missed entirely.
         postDuel({ type: 'DUEL_READY', matchUuid: matchUuid, seed: String(seedParam) });
+        readyBeat = setInterval(function () {
+            if (goReceived) { clearInterval(readyBeat); readyBeat = null; return; }
+            postDuel({ type: 'DUEL_READY', matchUuid: matchUuid, seed: String(seedParam) });
+        }, 250);
         check();
         emitProgress(true);
     }
