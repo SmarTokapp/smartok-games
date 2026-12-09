@@ -524,7 +524,7 @@ function handleAnswer(selectedIndex, btnElement) {
         // Highlight correct answer
         allButtons[gameState.currentQuestion.correct].classList.add('correct');
         gameState.streak = 0;
-        gameState.lives--;
+        gameState.lives = Math.max(0, gameState.lives - 1);
         updateLivesUI();
         showFeedback(false);
         playSound('wrong');
@@ -551,7 +551,7 @@ function handleAnswer(selectedIndex, btnElement) {
 function handleTimeUp() {
     gameState.streak = 0;
     gameState.questionsAnswered++;
-    gameState.lives--;
+    gameState.lives = Math.max(0, gameState.lives - 1);
     updateLivesUI();
     
     // Highlight correct answer
