@@ -492,7 +492,7 @@ function toggleMute() {
 // Update Lives Display
 function updateLives() {
   const livesEl = document.getElementById('lives');
-  livesEl.textContent = '❤️'.repeat(gameState.lives);
+  livesEl.textContent = '❤️'.repeat(Math.max(0, gameState.lives));
 }
 
 // Update Timer Display
@@ -667,7 +667,7 @@ function handleCorrectAnswer() {
 // Handle Wrong Answer
 function handleWrongAnswer() {
   playSound('wrong');
-  gameState.lives--;
+  gameState.lives = Math.max(0, gameState.lives - 1);
   gameState.streak = 0;
   
   updateLives();

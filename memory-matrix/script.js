@@ -387,7 +387,7 @@ function handleTileTap(idx, tile) {
         tile.classList.add('tap-wrong');
         setTimeout(() => tile.classList.remove('tap-wrong'), 400);
         playSound('wrong');
-        gameState.lives--;
+        gameState.lives = Math.max(0, gameState.lives - 1);
         renderLives();
         showFeedback('❌', t('wrong'));
 
