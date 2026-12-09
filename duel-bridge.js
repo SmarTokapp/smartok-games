@@ -319,6 +319,8 @@
     function submitResult() {
         if (resultSent) return;
         resultSent = true;
+        // Match is over — restore any back/exit chrome we suppressed.
+        try { stopBackHider(); restoreBackControls(); } catch (e) { /* ignore */ }
         var snap = currentSnapshot();
         var finalScore = snap.score > 0 ? snap.score : (peakScore || snap.score);
         // Final timeline sample so the ghost recording ends on the last score.
@@ -519,6 +521,8 @@
         if (keyBlock) { document.removeEventListener('keydown', keyBlock, true); keyBlock = null; }
         if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
         if (readyBeat) { clearInterval(readyBeat); readyBeat = null; }
+        // Duel is live — suppress in-game back/exit chrome until game over.
+        startBackHider();
     }
     function handleIncoming(raw) {
         var d = raw;
@@ -551,6 +555,86 @@
     try {
         if (duelChannel) duelChannel.onmessage = function (ev) { handleIncoming(ev.data); };
     } catch (e) { /* BroadcastChannel unavailable */ }
+
+    // ── 8c. Duel chrome suppression — hide in-game back/exit controls ──────
+    // Only active in ?mode=duel, starting at DUEL_GO and continuing until
+    // resultSent. A MutationObserver + interval re-scan catches menus that
+    // render lazily; matched nodes are hidden with !important inline styles
+    // and restored when the match ends.
+    var backHideObserver = null;
+    var backHideTimer = null;
+    var backHiddenNodes = [];
+
+    var BACK_ID_CLASS_RE = /(back|btn-back|home-btn|exit|menu-btn|to-games|to-menus|go-back|leave)/i;
+    var BACK_ONCLICK_RE = /(goBack|backToMenu|exitGame|showMenu|backToGames|leaveGame|quitGame|toMenu)/i;
+    var BACK_TEXT_RE = /^\s*(←|back( to (all )?(games|menu))?|volver|salir|menu|quit|exit|leave)\s*$/i;
+    // Pure glyph arrows are usually gameplay controls (arrow games, d-pad)
+    // — only treat '←' as a back control when an onclick/id/class hint agrees.
+    var BACK_TEXT_STRICT_RE = /^\s*(←|‹|\u2190)\s*$/;
+
+    function isBackControlCandidate(el) {
+        if (!el || el.nodeType !== 1) return false;
+        var tag = el.tagName;
+        if (tag !== 'A' && tag !== 'BUTTON' && el.getAttribute('role') !== 'button' &&
+            !el.hasAttribute('onclick')) return false;
+        // Never touch our own overlay or duel-* chrome.
+        if (el.id && el.id.indexOf('duel-') === 0) return false;
+        if (el.closest && el.closest('#duel-ready-overlay, #duel-root, #duel-stage')) return false;
+        if (el.__duelBackHidden) return false;
+        var oc = el.getAttribute('onclick') || '';
+        var idc = (el.id || '') + ' ' + (el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || '');
+        if (BACK_ONCLICK_RE.test(oc) || BACK_ID_CLASS_RE.test(idc)) return true;
+        var text = (el.textContent || '').trim();
+        if (BACK_TEXT_RE.test(text)) return true;
+        if (BACK_TEXT_STRICT_RE.test(text) && (BACK_ONCLICK_RE.test(oc) || BACK_ID_CLASS_RE.test(idc))) return true;
+        return false;
+    }
+
+    function hideBackControls() {
+        try {
+            var nodes = document.querySelectorAll('a,button,[role="button"],[onclick],[class*="back"],[id*="back"],[class*="home"],[id*="home"],[class*="exit"],[id*="exit"]');
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i];
+                if (!isBackControlCandidate(el)) continue;
+                if (!el.__duelBackHidden) {
+                    el.__duelBackHidden = true;
+                    backHiddenNodes.push(el);
+                }
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        } catch (e) { /* DOM scan unavailable — non-fatal */ }
+    }
+
+    function restoreBackControls() {
+        for (var i = 0; i < backHiddenNodes.length; i++) {
+            var el = backHiddenNodes[i];
+            try {
+                el.style.removeProperty('display');
+                el.style.removeProperty('pointer-events');
+            } catch (e) { /* ignore */ }
+            el.__duelBackHidden = false;
+        }
+        backHiddenNodes = [];
+    }
+
+    function stopBackHider() {
+        if (backHideObserver) { try { backHideObserver.disconnect(); } catch (e) { /* ignore */ } backHideObserver = null; }
+        if (backHideTimer) { clearInterval(backHideTimer); backHideTimer = null; }
+    }
+
+    function startBackHider() {
+        if (backHideObserver || backHideTimer) return;
+        hideBackControls();
+        try {
+            backHideObserver = new MutationObserver(function () { hideBackControls(); });
+            backHideObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+        } catch (e) { backHideObserver = null; }
+        backHideTimer = setInterval(function () {
+            if (resultSent) { stopBackHider(); restoreBackControls(); return; }
+            hideBackControls();
+        }, 600);
+    }
 
     // ── 9. Public hooks for individual games ─────────────────────────────────
     window.__duelReport = function (type, payload) {
