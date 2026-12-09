@@ -330,6 +330,8 @@
             matchUuid: matchUuid,
             score: Math.round(finalScore),
             durationMs: elapsed(),
+            finished: true,   // run ended early (game-over / lives lost)
+            eliminated: true, // player is out — portal may show results now
             timeline: timeline.slice()
         });
     }
