@@ -490,10 +490,11 @@
             var d = ev && ev.data;
             if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
             if (d && typeof d === 'object') {
-                // Parent → iframe: DUEL_GO releases the Get Ready gate.
+                // Parent → iframe: DUEL_GO arms the synchronized Get Ready
+                // countdown, then releases input at matchLiveAt.
                 if (String(d.type || '').toUpperCase() === 'DUEL_GO' &&
                     (!d.matchUuid || !matchUuid || String(d.matchUuid) === String(matchUuid))) {
-                    releaseReady();
+                    handleGo(d);
                     return;
                 }
                 if (/^(GAME_OVER|ROUND_END|GAMEOVER|GAME_COMPLETE)$/i.test(String(d.type || ''))) {
@@ -513,18 +514,95 @@
     var keyBlock = null;
     var goFailsafe = null;
     var readyBeat = null;
+    var goPending = false;    // DUEL_GO received — Get Ready countdown running
+    var countdownTimer = null;
+    var countEl = null;
+    var autoStartTimer = null;
 
-    function releaseReady() {
+    // ── Auto-start: many games park on a title screen behind a Start/Play
+    // button. The instant the Get Ready gate opens we click it for the
+    // player so a dead "Start Game" button can never stall the match while
+    // the opponent timeline is already running.
+    var START_BTN_RE = /(start|play(\s*(now|game|match))?|begin|let'?s go|jugar|comenzar|iniciar|juega|^go!?$)/i;
+    function findStartButton() {
+        var nodes;
+        try { nodes = document.querySelectorAll('button,a,[role="button"],[onclick]'); }
+        catch (e) { return null; }
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (!isGenuinelyVisible(el) || !isClickable(el)) continue;
+            if (el.closest && el.closest('#duel-ready-overlay')) continue;
+            var sig = buttonSig(el);
+            if (RESTART_TEXT_RE.test(sig) || GAMEOVER_TEXT_RE.test(sig)) continue;
+            if (START_BTN_RE.test(sig)) return el;
+        }
+        return null;
+    }
+    function autoStartGame() {
+        var tries = 0;
+        var attempt = function () {
+            if (resultSent || !goReceived) return;
+            var btn = findStartButton();
+            if (btn) { try { btn.click(); } catch (e) { /* ignore */ } return; }
+            if (++tries < 15) autoStartTimer = setTimeout(attempt, 400);
+        };
+        attempt();
+    }
+
+    function releaseReady(liveAt) {
         if (goReceived) return;
         goReceived = true;
-        startTime = Date.now();
+        goPending = false;
+        // startTime anchors to the server's matchLiveAt (never the local
+        // receipt time) so elapsed() matches the opponent timeline exactly.
+        var live = Math.max(0, parseInt(liveAt, 10) || 0);
+        startTime = live > Date.now() ? live : Date.now();
         try { if (readyOverlay) readyOverlay.remove(); } catch (e) { /* ignore */ }
         readyOverlay = null;
+        countEl = null;
         if (keyBlock) { document.removeEventListener('keydown', keyBlock, true); keyBlock = null; }
         if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        if (autoStartTimer) { clearTimeout(autoStartTimer); autoStartTimer = null; }
         if (readyBeat) { clearInterval(readyBeat); readyBeat = null; }
         // Duel is live — suppress in-game back/exit chrome until game over.
         startBackHider();
+        autoStartGame();
+    }
+
+    // DUEL_GO carries the server's matchLiveAt. When it is still in the
+    // future we hold the input-freeze overlay and tick the countdown down —
+    // gameplay (and the bot/ghost timeline, shifted by the same GET_READY_MS
+    // server-side) only begins at that shared instant.
+    function handleGo(d) {
+        if (goReceived || goPending) return;
+        var liveAt = d && parseInt(d.liveAt, 10) || 0;
+        var wait = liveAt - Date.now();
+        if (wait <= 200) { releaseReady(liveAt); return; }
+        goPending = true;
+        armCountdown(liveAt);
+    }
+    function armCountdown(liveAt) {
+        try {
+            countEl = document.getElementById('duel-ready-count');
+            if (countEl) countEl.style.display = 'block';
+        } catch (e) { countEl = null; }
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(function () {
+            var left = liveAt - Date.now();
+            if (countEl) countEl.textContent = String(Math.max(0, Math.ceil(left / 1000)));
+            if (left <= 0) {
+                clearInterval(countdownTimer); countdownTimer = null;
+                goPending = false;
+                releaseReady(liveAt);
+            }
+        }, 100);
+        // The load-time failsafe must outlive the countdown window.
+        if (goFailsafe) { clearTimeout(goFailsafe); goFailsafe = null; }
+        goFailsafe = setTimeout(function () {
+            goPending = false;
+            releaseReady(liveAt);
+        }, Math.min(9000, Math.max(0, liveAt - Date.now()) + 1500));
     }
     function handleIncoming(raw) {
         var d = raw;
@@ -532,7 +610,7 @@
         if (d && typeof d === 'object' &&
             String(d.type || '').toUpperCase() === 'DUEL_GO' &&
             (!d.matchUuid || !matchUuid || String(d.matchUuid) === String(matchUuid))) {
-            releaseReady();
+            handleGo(d);
         }
     }
     function showReadyOverlay() {
@@ -545,13 +623,17 @@
                 'color:#eaf6ff;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;';
             readyOverlay.innerHTML =
                 '<div style="font-size:52px;line-height:1">⚔️</div>' +
+                '<div id="duel-ready-count" style="display:none;font-size:72px;font-weight:900;color:#00f0ff;' +
+                'line-height:1;margin:10px 0;text-shadow:0 0 24px rgba(0,240,255,0.55)"></div>' +
                 '<div style="font-size:22px;font-weight:800;letter-spacing:1px;margin-top:12px">Get Ready…</div>' +
                 '<div style="font-size:13px;opacity:0.65;margin-top:6px">Match starting — controls unlock momentarily</div>';
             (document.body || document.documentElement).appendChild(readyOverlay);
             keyBlock = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
             document.addEventListener('keydown', keyBlock, true);
             // Failsafe: never soft-lock the game if DUEL_GO is lost in transit.
-            goFailsafe = setTimeout(releaseReady, 4500);
+            // Skipped while a countdown is armed — armCountdown installs its
+            // own failsafe that outlives the Get Ready window.
+            goFailsafe = setTimeout(function () { if (!goPending) releaseReady(); }, 4500);
         } catch (e) { /* overlay unavailable — game proceeds ungated */ }
     }
     try {
