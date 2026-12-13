@@ -116,11 +116,29 @@
         return true;
     }
 
+    // Many games hide screens with opacity:0 instead of display:none —
+    // opacity is NOT inherited, so a child's own computed opacity stays 1
+    // and getBoundingClientRect keeps a non-zero box. Walk the ancestor
+    // chain so "hidden" screens can't false-trigger game-over detection.
+    function hasHiddenAncestor(el) {
+        var node = el;
+        while (node && node.nodeType === 1) {
+            var cs;
+            try { cs = window.getComputedStyle(node); } catch (e) { return false; }
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return true;
+            if (cs.opacity !== '' && parseFloat(cs.opacity) <= 0.01) return true;
+            node = node.parentElement;
+        }
+        return false;
+    }
+
     // Stricter check for game-over UI: the node must be genuinely on screen —
-    // non-zero box, not transparent, not off-screen. Used ONLY for end-of-run
-    // detection so hidden/inactive result DOM can't false-trigger a finish.
+    // non-zero box, not transparent, not off-screen, and no hidden ancestor.
+    // Used ONLY for end-of-run detection so hidden/inactive result DOM can't
+    // false-trigger a finish.
     function isGenuinelyVisible(el) {
         if (!isShown(el)) return false;
+        if (hasHiddenAncestor(el)) return false;
         try {
             var cs = window.getComputedStyle(el);
             if (cs.opacity !== '' && parseFloat(cs.opacity) <= 0.01) return false;
@@ -316,7 +334,10 @@
     // final score instead of 0.
     var peakScore = 0;
 
-    function submitResult() {
+    // `died` distinguishes a real game-over (lives lost / eliminated) from a
+    // clean time-cap submit — the server uses it to decide whether the
+    // ghost/bot opponent gets its FULL remaining session in the chase window.
+    function submitResult(died) {
         if (resultSent) return;
         resultSent = true;
         // Match is over — restore any back/exit chrome we suppressed.
@@ -332,6 +353,7 @@
             durationMs: elapsed(),
             finished: true,   // run ended early (game-over / lives lost)
             eliminated: true, // player is out — portal may show results now
+            died: died === true,
             timeline: timeline.slice()
         });
     }
@@ -414,7 +436,7 @@
             // Known game-over screens + visible game-over TEXT ("Game Over",
             // "Final Score", "Time's Up", "You Win/Lose", ES variants…).
             if (anyShown(GAMEOVER_SELECTORS) || scanGameOverText()) {
-                submitResult();
+                submitResult(true);
                 return;
             }
             // A visible "Play Again" / "Try Again" / "Main Menu" button is a
@@ -424,7 +446,7 @@
             for (var i = 0; i < buttons.length; i++) {
                 var el = buttons[i];
                 if (isGenuinelyVisible(el) && isClickable(el) && GAMEOVER_BTN_RE.test(buttonSig(el))) {
-                    submitResult();
+                    submitResult(true);
                     return;
                 }
             }
@@ -435,7 +457,7 @@
                 for (var j = 0; j < buttons.length; j++) {
                     var el2 = buttons[j];
                     if (isGenuinelyVisible(el2) && isRestartButton(el2)) {
-                        submitResult();
+                        submitResult(true);
                         return;
                     }
                 }
@@ -443,9 +465,10 @@
         }
 
         // Duel time limit — the portal/server decides match length; when it
-        // expires we submit whatever score was reached.
+        // expires we submit whatever score was reached. NOT a death — the
+        // chase window stays bounded.
         if (elapsed() >= durationLimitMs) {
-            submitResult();
+            submitResult(false);
         }
     }
 
@@ -498,12 +521,12 @@
                     return;
                 }
                 if (/^(GAME_OVER|ROUND_END|GAMEOVER|GAME_COMPLETE)$/i.test(String(d.type || ''))) {
-                    submitResult();
+                    submitResult(true);
                 }
             }
         });
         ['gameover', 'game_over', 'round_end', 'duel_finish'].forEach(function (name) {
-            window.addEventListener(name, function () { submitResult(); });
+            window.addEventListener(name, function () { submitResult(true); });
         });
     } catch (e) { /* listener unavailable — DOM detection still covers us */ }
 
@@ -538,12 +561,49 @@
         }
         return null;
     }
+    // Some games listen to pointer/touch/mouse events instead of click —
+    // fire the full sequence on the button AND its closest interactive
+    // ancestor so every listener style starts the match.
+    function fireStart(el) {
+        var target = el;
+        try {
+            var p = el.closest('button,[role="button"],.btn,a');
+            if (p) target = p;
+        } catch (e) { /* keep el */ }
+        var r = { left: 0, top: 0, width: 10, height: 10 };
+        try { r = target.getBoundingClientRect(); } catch (e) { /* ignore */ }
+        var x = r.left + r.width / 2, y = r.top + r.height / 2;
+        var base = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
+        var seq = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+        for (var i = 0; i < seq.length; i++) {
+            try {
+                var Ctor = seq[i].indexOf('pointer') === 0
+                    ? (window.PointerEvent || window.MouseEvent)
+                    : window.MouseEvent;
+                var init = Object.assign({}, base);
+                if (seq[i].indexOf('pointer') === 0) {
+                    init.pointerId = 1; init.pointerType = 'touch'; init.isPrimary = true;
+                }
+                target.dispatchEvent(new Ctor(seq[i], init));
+            } catch (e) { /* event constructor unavailable — keep going */ }
+        }
+        try {
+            if (window.Touch && window.TouchEvent) {
+                target.dispatchEvent(new TouchEvent('touchend', {
+                    bubbles: true, cancelable: true,
+                    touches: [], targetTouches: [],
+                    changedTouches: [new Touch({ identifier: 1, target: target, clientX: x, clientY: y })]
+                }));
+            }
+        } catch (e) { /* ignore */ }
+        try { if (target.click) target.click(); } catch (e) { /* ignore */ }
+    }
     function autoStartGame() {
         var tries = 0;
         var attempt = function () {
             if (resultSent || !goReceived) return;
             var btn = findStartButton();
-            if (btn) { try { btn.click(); } catch (e) { /* ignore */ } return; }
+            if (btn) { fireStart(btn); return; }
             if (++tries < 15) autoStartTimer = setTimeout(attempt, 400);
         };
         attempt();
@@ -732,7 +792,7 @@
             if (typeof payload.level === 'number') lastLevel = payload.level;
             emitProgress(true);
         } else if (type === 'finish' || type === 'game_over' || type === 'gameover') {
-            submitResult();
+            submitResult(payload.died !== false);
         }
     };
 
